@@ -1,4 +1,3 @@
-
 import { createBrowserRouter } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
@@ -13,10 +12,8 @@ import NewsPage from "../pages/News/NewsPage";
 import GalleryPage from "../pages/Gallery/GalleryPage";
 import RegisterPage from "../pages/Register/RegisterPage";
 import ContactPage from "../pages/Contact/ContactPage";
-import AdminPage from "../pages/Admin/AdminPage";
-import AdminLoginPage from "../pages/AdminLogin/AdminLoginPage";
 
-export const router = createBrowserRouter(
+const router = createBrowserRouter(
   [
     {
       path: "/",
@@ -34,16 +31,9 @@ export const router = createBrowserRouter(
         { path: "contact", element: <ContactPage /> },
       ],
     },
-    {
-      path: "/admin-login",
-      element: <AdminLoginPage />,
-    },
-    {
-      path: "/admin",
-      element: <AdminPage />,
-    },
   ],
-  {
-    basename: "/algrenta-academy",
-  }
+{
+  basename: import.meta.env.BASE_URL,
+}
 );
+export default router;

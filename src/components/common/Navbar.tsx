@@ -64,7 +64,7 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <button
           onClick={() => setMenuOpen(!menuOpen)}
-          className="flex xl:hidden h-11 w-11 shrink-0 items-center justify-center border border-white/20 transition hover:border-[#F4512A] hover:text-[#F4512A]"
+          className="flex text-black xl:hidden h-11 w-11 shrink-0 items-center justify-center border border-white/20 transition hover:border-[#F4512A] hover:text-[#F4512A]"
           aria-label={menuOpen ? "إغلاق القائمة" : "فتح القائمة"}
           aria-expanded={menuOpen}
         >
