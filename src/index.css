@@ -1,0 +1,44 @@
+@import "@fontsource/cairo/400.css";
+@import "@fontsource/cairo/500.css";
+@import "@fontsource/cairo/600.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "tailwindcss";
+
+@theme {
+  --font-arabic: "Cairo", sans-serif;
+  --font-display: "Barlow Condensed", sans-serif;
+
+  --color-brand-orange: #F4512A;
+  --color-brand-dark: #17191D;
+  --color-brand-gray: #F1F3F5;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-arabic);
+  background: #fff;
+  color: #17191D;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: #F4512A;
+  color: white;
+}

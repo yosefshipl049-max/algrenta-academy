@@ -1,0 +1,15 @@
+export default function AdminPage() {
+  return (
+    <main
+      dir="rtl"
+      className="flex min-h-screen items-center justify-center bg-brand-gray px-5"
+    >
+      <div className="text-center">
+        <h1 className="text-3xl font-black">لوحة الإدارة</h1>
+        <p className="mt-4 text-gray-500">
+          سيتم تنفيذ لوحة الإدارة وربطها بالخادم لاحقًا.
+        </p>
+      </div>
+    </main>
+  );
+}
