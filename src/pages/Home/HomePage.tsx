@@ -1,4 +1,5 @@
 
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowLeft,
@@ -6,8 +7,10 @@ import {
   Trophy,
   Users,
   Dumbbell,
+  Award,
+  ShieldCheck,
 } from "lucide-react";
-import { motion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
 import Hero from "../../components/home/Hero";
 import heroImage from "../../assets/images/hero.png";
@@ -51,294 +54,539 @@ const values = [
   },
 ];
 
+const sports = [
+  {
+    number: "01",
+    name: "كرة القدم",
+    english: "FOOTBALL",
+    image:
+      "https://images.unsplash.com/photo-1522778119026-d647f0596c20?auto=format&fit=crop&w=700&q=85",
+  },
+  {
+    number: "02",
+    name: "السباحة",
+    english: "SWIMMING",
+    image:
+      "https://images.unsplash.com/photo-1530549387789-4c1017266635?auto=format&fit=crop&w=700&q=85",
+  },
+  {
+    number: "03",
+    name: "البادل",
+    english: "PADEL",
+    image:
+      "https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=700&q=85",
+  },
+  {
+    number: "04",
+    name: "كرة السلة",
+    english: "BASKETBALL",
+    image:
+      "https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=700&q=85",
+  },
+];
+
+const teamHighlights = [
+  {
+    number: "01",
+    title: "الخبرة والتوجيه",
+    description:
+      "نهتم بتوفير التوجيه الرياضي المناسب لمساعدة اللاعبين على تطوير مستواهم.",
+    icon: Award,
+  },
+  {
+    number: "02",
+    title: "التدريب المنظم",
+    description:
+      "نعتمد على التدريب المنظم ومتابعة تطور المهارات خطوة بخطوة.",
+    icon: Dumbbell,
+  },
+  {
+    number: "03",
+    title: "بيئة آمنة ومحفزة",
+    description:
+      "نسعى لخلق بيئة رياضية تشجع على الالتزام والثقة والعمل الجماعي.",
+    icon: ShieldCheck,
+  },
+];
+
+const reveal = {
+  hidden: { opacity: 0, y: 35 },
+  visible: { opacity: 1, y: 0 },
+};
+
 export default function HomePage() {
+  const [activeValue, setActiveValue] = useState(0);
+  const [activeFeature, setActiveFeature] = useState(0);
+
+  const selectedValue = values[activeValue];
+  const selectedFeature = features[activeFeature];
+
   return (
-    <>
+    <div dir="rtl" className="flex flex-col gap-6 sm:gap-8 lg:gap-10">
       <Hero />
 
-      {/* ABOUT ALGRENTA */}
-      <section className="relative overflow-hidden bg-[#F3F3F1] py-24 text-[#17191D] lg:py-32">
-        <div className="mx-auto max-w-[1500px] px-5 lg:px-12">
+      {/* ABOUT ALQURTA */}
+      <section className="relative overflow-hidden bg-brand-gray py-16 text-brand-dark sm:py-20 lg:py-28">
+        <div className="mx-auto grid w-full max-w-[1500px] gap-10 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5 lg:grid-cols-2 lg:items-center lg:gap-16">
+          {/* Image */}
+          <motion.div
+            initial={{ opacity: 0, x: 35 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.2 }}
+            transition={{ duration: 0.8 }}
+            className="group relative min-h-[330px] overflow-hidden sm:min-h-[470px]"
+          >
+            <img
+              src={heroImage}
+              alt="أكاديمية القريتا الرياضية"
+              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
+            />
 
-          {/* Section Heading */}
-          <div className="mb-16 grid gap-8 lg:grid-cols-2 lg:items-end lg:gap-16">
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent" />
+
+            <div className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10">
+              <span className="text-xs font-bold tracking-[0.2em] text-brand-gray/70">
+                ALQURTA SPORTS ACADEMY
+              </span>
+              <h3 className="mt-3 text-3xl font-black text-brand-gray sm:text-5xl">
+                شغف يصنع
+                <br />
+                المستقبل.
+              </h3>
+            </div>
+
+            <div className="absolute right-0 top-0 h-1/3 w-2 bg-brand-primary" />
+          </motion.div>
+
+          {/* Introduction */}
+          <motion.div
+            initial={{ opacity: 0, x: -35 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+          >
+            <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-primary">
+              <span className="h-[2px] w-9 bg-brand-primary" />
+              ABOUT ALQURTA
+            </span>
+
+            <h2 className="mt-6 text-4xl font-black leading-[1.4] sm:text-6xl">
+              نكتشف الموهبة،
+              <br />
+              <span className="text-brand-primary">
+                ونطوّر القدرات.
+              </span>
+            </h2>
+
+            <p className="mt-7 text-base leading-9 text-brand-dark/65 sm:text-lg sm:leading-10">
+              أكاديمية القريتا الرياضية هي مساحة تجمع بين الشغف
+              والرياضة والطموح. نعمل على اكتشاف المواهب وتنمية
+              المهارات من خلال التدريب والتعلم في بيئة تشجع
+              اللاعبين على التطور، وتعزز الثقة والانضباط وروح
+              الفريق.
+            </p>
+
+            <p className="mt-4 text-sm leading-8 text-brand-dark/55 sm:text-base">
+              هدفنا أن تكون لكل لاعب فرصة حقيقية لاكتشاف إمكانياته
+              والاستمتاع برحلته الرياضية.
+            </p>
+
+            {/* Values */}
+            <div className="mt-9 grid grid-cols-3 border-y border-brand-dark/15 py-6">
+              {values.map((value, index) => (
+                <button
+                  key={value.number}
+                  type="button"
+                  onClick={() => setActiveValue(index)}
+                  aria-pressed={activeValue === index}
+                  className={`border-l border-brand-dark/15 px-2 text-right transition last:border-0 sm:px-4 ${
+                    activeValue === index
+                      ? "text-brand-primary"
+                      : "text-brand-dark/50 hover:text-brand-primary"
+                  }`}
+                >
+                  <span className="font-display text-xs font-bold">
+                    {value.number}
+                  </span>
+                  <h3 className="mt-2 text-base font-black sm:text-xl">
+                    {value.title}
+                  </h3>
+                </button>
+              ))}
+            </div>
+
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={selectedValue.number}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
+                className="mt-5 min-h-12 text-sm leading-8 text-brand-dark/60"
+              >
+                {selectedValue.description}
+              </motion.p>
+            </AnimatePresence>
+
+            <Link
+              to="/about"
+              className="group mt-7 inline-flex items-center gap-4 bg-brand-primary px-7 py-4 text-sm font-bold text-brand-gray transition hover:bg-brand-dark"
+            >
+              اكتشف المزيد عن الأكاديمية
+              <ArrowLeft
+                size={19}
+                className="transition group-hover:-translate-x-2"
+              />
+            </Link>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* TEAM INTRODUCTION */}
+      <section className="relative overflow-hidden bg-brand-dark py-20 text-brand-gray sm:py-24 lg:py-28">
+        <div className="mx-auto w-full max-w-[1500px] px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
+          <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
             <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              variants={reveal}
+              initial="hidden"
+              whileInView="visible"
               viewport={{ once: true }}
               transition={{ duration: 0.7 }}
             >
-              <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.25em] text-brand-orange">
-                <span className="h-[2px] w-9 bg-brand-orange" />
-                ABOUT ALGRENTA
+              <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-gray/65">
+                <span className="h-[2px] w-9 bg-brand-primary" />
+                OUR COACHES & TEAM
               </span>
 
-              <h2 className="mt-7 text-5xl font-black leading-[1.35] sm:text-7xl lg:text-[90px]">
-                نؤمن
+              <h2 className="mt-7 text-4xl font-black leading-[1.4] sm:text-6xl">
+                وراء كل لاعب
                 <br />
-                <span className="text-brand-orange">بالموهبة.</span>
-                <br />
-                ونصنع الفرصة.
+                <span className="text-brand-primary">
+                  فريق يصنع الفرق.
+                </span>
               </h2>
-            </motion.div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-              className="lg:pb-5"
-            >
-              <span className="font-display text-sm font-bold tracking-[0.25em] text-black/30">
-                THE BEGINNING OF SOMETHING GREAT
-              </span>
-
-              <p className="mt-6 max-w-lg text-base leading-10 text-black/60 sm:text-lg">
-                كل لاعب لديه قصة، وكل موهبة تستحق أن تحصل على
-                فرصتها. في أكاديمية ألجرينتا، نعمل على توفير
-                بيئة رياضية تساعد اللاعبين على اكتشاف قدراتهم،
-                وتطوير مهاراتهم، والاستمتاع برحلة مليئة بالتحدي
-                والإنجاز.
+              <p className="mt-7 max-w-xl text-base leading-9 text-brand-gray/65 sm:text-lg sm:leading-10">
+                نؤمن أن نجاح اللاعب لا يعتمد على الموهبة فقط،
+                بل يحتاج إلى توجيه وتدريب ومتابعة مستمرة.
+                لذلك نهتم ببناء بيئة تدريبية تساعد كل لاعب
+                على التعلم، وتطوير قدراته، والوصول إلى أفضل
+                مستوى ممكن.
               </p>
 
               <Link
-                to="/about"
-                className="group mt-8 inline-flex items-center gap-4 border-b-2 border-brand-orange pb-3 text-sm font-black transition-all hover:gap-7"
+                to="/team"
+                className="group mt-9 inline-flex items-center gap-4 border-b-2 border-brand-primary pb-3 text-sm font-black transition-all hover:gap-7"
               >
-                تعرف على ألجرينتا
+                تعرّف على المدربين والفريق
                 <ArrowLeft
                   size={19}
-                  className="text-brand-orange transition group-hover:-translate-x-2"
+                  className="text-brand-primary transition group-hover:-translate-x-2"
                 />
               </Link>
             </motion.div>
-          </div>
 
-          {/* Main Visual */}
-          <motion.div
-            initial={{ opacity: 0, y: 35 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
-            className="relative"
-          >
-            <div className="grid min-h-[450px] overflow-hidden bg-[#202328] lg:min-h-[590px] lg:grid-cols-[1.5fr_0.5fr]">
+            <div className="grid gap-4 sm:grid-cols-3">
+              {teamHighlights.map((item, index) => {
+                const Icon = item.icon;
 
-              <div className="group relative min-h-[350px] overflow-hidden lg:min-h-[590px]">
-                <img
-                  src={heroImage}
-                  alt="أكاديمية ألجرينتا الرياضية"
-                  className="absolute inset-0 h-full w-full object-cover transition duration-1000 group-hover:scale-105"
-                />
+                return (
+                  <motion.div
+                    key={item.number}
+                    initial={{ opacity: 0, y: 30 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{
+                      duration: 0.6,
+                      delay: index * 0.12,
+                    }}
+                    className="group border border-brand-gray/15 p-6 transition duration-300 hover:border-brand-primary hover:bg-brand-primary/10 sm:p-7"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="font-display text-4xl font-black text-brand-primary/70">
+                        {item.number}
+                      </span>
+                      <Icon
+                        size={27}
+                        strokeWidth={1.6}
+                        className="text-brand-primary"
+                      />
+                    </div>
 
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+                    <h3 className="mt-8 text-lg font-black sm:text-xl">
+                      {item.title}
+                    </h3>
 
-                <div className="absolute bottom-8 right-7 sm:bottom-12 sm:right-12">
-                  <span className="text-xs font-bold tracking-[0.25em] text-brand-orange">
-                    MORE THAN A GAME
-                  </span>
+                    <p className="mt-4 text-sm leading-8 text-brand-gray/60">
+                      {item.description}
+                    </p>
 
-                  <h3 className="mt-4 text-4xl font-black leading-tight text-white sm:text-6xl">
-                    شغف يتحول
-                    <br />
-                    إلى إنجاز.
-                  </h3>
-                </div>
-              </div>
-
-              <div className="relative flex flex-col justify-between bg-brand-orange p-8 text-white sm:p-12 lg:p-10">
-                <span className="font-display text-sm font-bold tracking-[0.25em] text-white/60">
-                  OUR PHILOSOPHY
-                </span>
-
-                <div className="py-10 lg:py-0">
-                  <span className="font-display text-7xl font-bold leading-none text-white/20 sm:text-8xl">
-                    A.
-                  </span>
-
-                  <h3 className="mt-5 text-3xl font-black leading-relaxed sm:text-4xl">
-                    كل خطوة
-                    <br />
-                    تصنع لاعبًا
-                    <br />
-                    أفضل.
-                  </h3>
-
-                  <p className="mt-5 text-sm leading-8 text-white/80">
-                    البداية الصحيحة تصنع رحلة مختلفة،
-                    والتطور الحقيقي يبدأ بالإصرار.
-                  </p>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-white/25 pt-5">
-                  <span className="text-xs font-bold tracking-widest">
-                    ALGRENTA ACADEMY
-                  </span>
-                  <ArrowUpLeft size={24} />
-                </div>
-              </div>
+                    <div className="mt-6 h-[2px] w-8 bg-brand-primary transition-all duration-500 group-hover:w-full" />
+                  </motion.div>
+                );
+              })}
             </div>
-          </motion.div>
-
-          {/* Identity */}
-          <div className="mt-20 grid gap-12 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <motion.div
-              initial={{ opacity: 0, x: 25 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <span className="text-xs font-black tracking-[0.25em] text-brand-orange">
-                WHO WE ARE
-              </span>
-
-              <h3 className="mt-5 text-4xl font-black leading-[1.4] sm:text-5xl">
-                مكان يجمع
-                <br />
-                <span className="text-brand-orange">الشغف والطموح.</span>
-              </h3>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, x: -25 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.7 }}
-            >
-              <p className="text-base leading-10 text-black/60 sm:text-lg">
-                ألجرينتا أكاديمي مساحة رياضية تهتم باكتشاف
-                المواهب وتنمية المهارات، من خلال التدريب المنظم
-                وخلق بيئة تشجع اللاعبين على التعلم والتطور.
-              </p>
-
-              <p className="mt-5 text-base leading-10 text-black/60 sm:text-lg">
-                نرى أن الرياضة فرصة لبناء شخصية اللاعب،
-                وتعزيز ثقته بنفسه، وتعليمه قيمة الالتزام
-                والعمل الجماعي، إلى جانب تطوير مستواه الرياضي.
-              </p>
-            </motion.div>
-          </div>
-
-          {/* Values */}
-          <div className="mt-20 grid border-y border-black/15 md:grid-cols-3">
-            {values.map((value, index) => (
-              <motion.div
-                key={value.number}
-                initial={{ opacity: 0, y: 25 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.5, delay: index * 0.12 }}
-                className="group border-b border-black/15 py-9 md:border-b-0 md:border-l md:px-8 md:first:pr-0 md:last:border-l-0"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-5xl font-bold text-brand-orange/40 transition group-hover:text-brand-orange">
-                    {value.number}
-                  </span>
-
-                  <ArrowUpLeft
-                    size={22}
-                    className="text-black/25 transition group-hover:-translate-y-1 group-hover:text-brand-orange"
-                  />
-                </div>
-
-                <h4 className="mt-7 text-2xl font-black">
-                  {value.title}
-                </h4>
-
-                <p className="mt-3 max-w-xs text-sm leading-8 text-black/50">
-                  {value.description}
-                </p>
-              </motion.div>
-            ))}
-          </div>
-
-          {/* Bottom Statement */}
-          <div className="mt-12 flex flex-wrap items-center justify-between gap-5">
-            <span className="text-xs font-bold tracking-[0.2em] text-black/35">
-              ALGRENTA SPORTS ACADEMY
-            </span>
-
-            <p className="font-display text-xl font-bold tracking-wider">
-              <span className="text-brand-orange">DREAM.</span>{" "}
-              TRAIN. ACHIEVE.
-            </p>
           </div>
         </div>
       </section>
 
-      {/* WHY ALGRENTA */}
-      <section className="bg-brand-gray px-6 py-24 lg:px-12">
-        <div className="mx-auto max-w-[1400px]">
+      {/* SPORTS INTRODUCTION */}
+      <section className="relative overflow-hidden bg-brand-dark py-20 text-brand-gray sm:py-24">
+        <div className="mx-auto w-full max-w-[1500px] px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
+          <div className="grid gap-12 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+            <motion.div
+              variants={reveal}
+              initial="hidden"
+              whileInView="visible"
+              viewport={{ once: true }}
+              transition={{ duration: 0.7 }}
+            >
+              <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-gray/70">
+                <span className="h-[2px] w-9 bg-brand-primary" />
+                OUR SPORTS
+              </span>
+
+              <h2 className="mt-6 text-4xl leading-tight font-black sm:text-5xl">
+                عالم من الرياضة
+                <br />
+                <span className="text-brand-primary">
+                  والشغف والطموح.
+                </span>
+              </h2>
+
+              <p className="mt-7 max-w-xl text-base leading-9 text-brand-gray/65 sm:text-lg">
+                في أكاديمية القريتا، بنوفر تجربة رياضية متنوعة
+                تجمع بين المتعة والتطور. من كرة القدم والسباحة
+                إلى البادل وكرة السلة، بنهتم بتنمية المهارات،
+                وتعزيز الثقة، وتشجيع كل لاعب على اكتشاف قدراته
+                والوصول لأفضل مستوى.
+              </p>
+
+              <Link
+                to="/sports"
+                className="group mt-9 inline-flex items-center gap-4 border-b-2 border-brand-primary pb-3 text-sm font-black transition-all hover:gap-7"
+              >
+                اكتشف جميع الألعاب
+                <ArrowLeft
+                  size={19}
+                  className="text-brand-primary transition group-hover:-translate-x-2"
+                />
+              </Link>
+            </motion.div>
+
+            <div className="grid grid-cols-2 gap-3 sm:gap-5">
+              {sports.map((sport, index) => (
+                <motion.div
+                  key={sport.number}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.6,
+                    delay: index * 0.12,
+                  }}
+                  className="group relative min-h-[190px] overflow-hidden sm:min-h-[240px]"
+                >
+                  <img
+                    src={sport.image}
+                    alt={sport.name}
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-110"
+                  />
+
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-dark via-brand-dark/25 to-transparent" />
+
+                  <div className="absolute top-4 right-4">
+                    <span className="font-display text-sm font-bold text-brand-gray/70">
+                      {sport.number}
+                    </span>
+                  </div>
+
+                  <div className="absolute right-4 bottom-5 left-4 sm:right-6 sm:bottom-6">
+                    <span className="text-[9px] font-bold tracking-[0.2em] text-brand-gray/60 sm:text-xs">
+                      {sport.english}
+                    </span>
+
+                    <h3 className="mt-2 text-lg font-black text-brand-gray sm:text-2xl">
+                      {sport.name}
+                    </h3>
+
+                    <div className="mt-3 h-[2px] w-8 bg-brand-primary transition-all duration-500 group-hover:w-16" />
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* WHY ALQURTA */}
+      <section className="bg-brand-gray py-20 sm:py-24">
+        <div className="mx-auto w-full max-w-[1500px] px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
           <div className="mb-12 flex flex-wrap items-end justify-between gap-5">
             <div>
-              <span className="font-bold text-brand-orange">
-                WHY ALGRENTA
+              <span className="text-xs font-bold tracking-[0.2em] text-brand-primary">
+                WHY ALQURTA
               </span>
-              <h2 className="mt-3 text-4xl font-black">
-                لماذا تختار ألجرينتا؟
+
+              <h2 className="mt-3 text-3xl font-black text-brand-dark sm:text-4xl">
+                لماذا تختار القريتا؟
               </h2>
             </div>
 
             <Link
               to="/about"
-              className="flex items-center gap-2 font-bold text-brand-orange"
+              className="group flex items-center gap-2 text-sm font-bold text-brand-primary"
             >
               المزيد عنا
-              <ArrowLeft size={18} />
+              <ArrowLeft
+                size={18}
+                className="transition group-hover:-translate-x-1"
+              />
             </Link>
           </div>
 
+          {/* Interactive Features */}
           <div className="grid gap-5 md:grid-cols-3">
-            {features.map((feature) => {
+            {features.map((feature, index) => {
               const Icon = feature.icon;
+              const isActive = activeFeature === index;
 
               return (
-                <div
+                <motion.button
                   key={feature.number}
-                  className="group border border-gray-200 bg-white p-8 transition duration-300 hover:-translate-y-2 hover:border-brand-orange"
+                  type="button"
+                  onClick={() => setActiveFeature(index)}
+                  whileHover={{ y: -6 }}
+                  whileTap={{ scale: 0.98 }}
+                  aria-pressed={isActive}
+                  className={`group relative overflow-hidden border p-6 text-right transition-all duration-300 sm:p-8 ${
+                    isActive
+                      ? "border-brand-primary bg-brand-primary text-brand-gray"
+                      : "border-brand-dark/10 bg-brand-gray text-brand-dark hover:border-brand-primary"
+                  }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-display text-4xl font-bold text-gray-200 transition group-hover:text-brand-orange">
+                    <span
+                      className={`font-display text-4xl font-bold transition ${
+                        isActive
+                          ? "text-brand-gray/40"
+                          : "text-brand-primary/30 group-hover:text-brand-primary"
+                      }`}
+                    >
                       {feature.number}
                     </span>
-                    <Icon size={30} className="text-brand-orange" />
+
+                    <Icon
+                      size={30}
+                      strokeWidth={1.7}
+                      className={
+                        isActive
+                          ? "text-brand-gray"
+                          : "text-brand-primary"
+                      }
+                    />
                   </div>
 
                   <h3 className="mt-8 text-xl font-extrabold">
                     {feature.title}
                   </h3>
 
-                  <p className="mt-3 text-sm leading-8 text-gray-500">
+                  <p
+                    className={`mt-3 text-sm leading-8 ${
+                      isActive
+                        ? "text-brand-gray/80"
+                        : "text-brand-dark/60"
+                    }`}
+                  >
                     {feature.description}
                   </p>
-                </div>
+
+                  <div className="mt-8 flex items-center justify-between border-t border-current/15 pt-5">
+                    <span className="text-xs font-bold">
+                      {isActive ? "تم الاختيار" : "اكتشف المزيد"}
+                    </span>
+
+                    <ArrowUpLeft
+                      size={20}
+                      className="transition group-hover:-translate-y-1"
+                    />
+                  </div>
+
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: isActive ? 1 : 0 }}
+                    className="absolute bottom-0 right-0 left-0 h-1 origin-right bg-brand-gray"
+                  />
+                </motion.button>
               );
             })}
           </div>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedFeature.number}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -15 }}
+              transition={{ duration: 0.25 }}
+              className="mt-6 flex flex-col justify-between gap-5 border border-brand-dark/10 bg-brand-dark p-6 text-brand-gray sm:flex-row sm:items-center sm:p-8"
+            >
+              <div>
+                <span className="text-xs font-bold text-brand-gray/50">
+                  FEATURE {selectedFeature.number}
+                </span>
+                <h3 className="mt-2 text-2xl font-black">
+                  {selectedFeature.title}
+                </h3>
+                <p className="mt-2 text-sm leading-7 text-brand-gray/65">
+                  {selectedFeature.description}
+                </p>
+              </div>
+
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center border border-brand-gray/20">
+                {(() => {
+                  const Icon = selectedFeature.icon;
+                  return <Icon size={27} />;
+                })()}
+              </div>
+            </motion.div>
+          </AnimatePresence>
         </div>
       </section>
 
       {/* CTA */}
-      <section className="bg-brand-orange px-6 py-16 text-white lg:px-12">
-        <div className="mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-8">
+      <section className="relative overflow-hidden bg-brand-primary py-16 text-brand-gray sm:py-20">
+        <div className="pointer-events-none absolute -left-20 -top-28 h-72 w-72 rounded-full border border-brand-gray/10" />
+        <div className="pointer-events-none absolute -left-10 -top-16 h-52 w-52 rounded-full border border-brand-gray/10" />
+
+        <div className="relative mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-between gap-8 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
           <div>
-            <h2 className="text-3xl font-black sm:text-4xl">
+            <span className="text-xs font-bold tracking-[0.2em] text-brand-gray/60">
+              YOUR JOURNEY STARTS HERE
+            </span>
+
+            <h2 className="mt-4 text-3xl font-black sm:text-4xl">
               مستعد تبدأ رحلتك؟
             </h2>
-            <p className="mt-3 text-white/80">
+
+            <p className="mt-3 text-sm leading-7 text-brand-gray/80 sm:text-base">
               خطوتك الأولى نحو تجربة رياضية جديدة تبدأ هنا.
             </p>
           </div>
 
           <Link
             to="/register"
-            className="flex items-center gap-3 bg-brand-dark px-7 py-4 font-bold transition hover:bg-white hover:text-brand-dark"
+            className="group flex items-center gap-3 bg-brand-dark px-7 py-4 text-sm font-bold text-brand-gray transition hover:bg-brand-gray hover:text-brand-dark"
           >
             سجّل الآن
-            <ArrowLeft size={18} />
+            <ArrowLeft
+              size={18}
+              className="transition group-hover:-translate-x-1"
+            />
           </Link>
         </div>
       </section>
-    </>
+    </div>
   );
 }

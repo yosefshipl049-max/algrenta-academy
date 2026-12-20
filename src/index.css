@@ -1,17 +1,27 @@
+
+@import "tailwindcss";
+
+/* English Font */
+@import "@fontsource/montserrat/400.css";
+@import "@fontsource/montserrat/500.css";
+@import "@fontsource/montserrat/600.css";
+@import "@fontsource/montserrat/700.css";
+@import "@fontsource/montserrat/800.css";
+@import "@fontsource/montserrat/900.css";
+
+/* Arabic Font */
 @import "@fontsource/cairo/400.css";
 @import "@fontsource/cairo/500.css";
 @import "@fontsource/cairo/600.css";
 @import "@fontsource/cairo/700.css";
-@import "@fontsource/barlow-condensed/600.css";
-@import "tailwindcss";
 
 @theme {
-  --font-arabic: "Cairo", sans-serif;
-  --font-display: "Barlow Condensed", sans-serif;
+  --font-sans: "Montserrat", "Cairo", sans-serif;
+  --font-display: "Montserrat", "Cairo", sans-serif;
 
-  --color-brand-orange: #F4512A;
-  --color-brand-dark: #17191D;
-  --color-brand-gray: #F1F3F5;
+  --color-brand-primary: #44051A;
+  --color-brand-dark: #242424;
+  --color-brand-gray: #F5F5F5;
 }
 
 * {
@@ -24,9 +34,17 @@ html {
 
 body {
   margin: 0;
-  font-family: var(--font-arabic);
-  background: #fff;
-  color: #17191D;
+  font-family: "Montserrat", "Cairo", sans-serif;
+  font-weight: 400;
+  background: var(--color-brand-gray);
+  color: var(--color-brand-dark);
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
 }
 
 button,
@@ -39,6 +57,6 @@ button {
 }
 
 ::selection {
-  background: #F4512A;
-  color: white;
+  background: var(--color-brand-primary);
+  color: var(--color-brand-gray);
 }

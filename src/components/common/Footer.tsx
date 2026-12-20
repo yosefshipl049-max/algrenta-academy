@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import {
   Camera,
@@ -9,42 +10,43 @@ import {
   ArrowUpLeft,
 } from "lucide-react";
 
+import logo from "../../assets/images/algrenta-logo.png";
+
 const socialLinks = [
-  { name: "Instagram", Icon: Camera },
-  { name: "Facebook", Icon: Globe },
-  { name: "YouTube", Icon: Video },
+  { name: "إنستجرام", Icon: Camera },
+  { name: "فيسبوك", Icon: Globe },
+  { name: "يوتيوب", Icon: Video },
 ];
 
 const footerLinks = [
-  { title: "عن النادي", path: "/about" },
+  { title: "عن الأكاديمية", path: "/about" },
   { title: "الألعاب الرياضية", path: "/sports" },
   { title: "المدربون", path: "/team" },
   { title: "الاشتراكات", path: "/subscriptions" },
   { title: "مواعيد التدريب", path: "/schedule" },
+  { title: "معرض الصور", path: "/gallery" },
   { title: "اتصل بنا", path: "/contact" },
 ];
 
 export default function Footer() {
   return (
-    <footer dir="rtl" className="bg-brand-dark text-white">
-      <div className="mx-auto grid max-w-[1400px] gap-12 px-6 py-16 md:grid-cols-2 lg:grid-cols-4 lg:px-12">
+    <footer dir="rtl" className="bg-brand-dark text-brand-gray">
+      <div className="mx-auto grid w-full max-w-[1500px] gap-12 px-3 py-16 min-[576px]:px-4 md:grid-cols-2 md:px-[18px] lg:grid-cols-4 min-[993px]:px-5">
+
+        {/* معلومات الأكاديمية */}
         <div>
-          <div className="mb-5 flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center bg-brand-orange font-display text-2xl font-bold">
-              A
-            </div>
+          <Link to="/" className="mb-5 inline-flex items-center">
+            <img
+              src={logo}
+              alt="شعار أكاديمية القريتا"
+              className="h-16 w-auto max-w-[180px] object-contain"
+            />
+          </Link>
 
-            <div>
-              <h2 className="text-xl font-extrabold">ALGRENTA</h2>
-              <p className="text-[10px] tracking-[3px] text-white/50">
-                SPORTS ACADEMY
-              </p>
-            </div>
-          </div>
-
-          <p className="max-w-xs text-sm leading-8 text-white/55">
-            مساحة رياضية لاكتشاف المواهب وتطوير المهارات وبناء جيل يحب الرياضة
-            ويؤمن بقوة العمل الجماعي.
+          <p className="max-w-xs text-sm leading-8 text-brand-gray/55">
+            أكاديمية القريتا الرياضية، نعمل على اكتشاف المواهب
+            وتطوير المهارات وبناء جيل يحب الرياضة ويؤمن بقوة
+            العمل الجماعي.
           </p>
 
           <div className="mt-6 flex gap-3">
@@ -53,7 +55,7 @@ export default function Footer() {
                 key={name}
                 href="#"
                 aria-label={name}
-                className="flex h-10 w-10 items-center justify-center border border-white/15 transition hover:border-brand-orange hover:bg-brand-orange"
+                className="flex h-10 w-10 items-center justify-center border border-brand-gray/15 transition hover:border-brand-primary hover:bg-brand-primary"
               >
                 <Icon size={18} />
               </a>
@@ -61,15 +63,18 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* روابط الموقع */}
         <div>
-          <h3 className="mb-6 text-lg font-bold">روابط سريعة</h3>
+          <h3 className="mb-6 text-lg font-bold">
+            روابط سريعة
+          </h3>
 
           <div className="flex flex-col gap-4">
             {footerLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className="flex items-center gap-2 text-sm text-white/55 transition hover:text-brand-orange"
+                className="flex items-center gap-2 text-sm text-brand-gray/55 transition hover:text-brand-primary"
               >
                 <ArrowUpLeft size={14} />
                 {link.title}
@@ -78,47 +83,63 @@ export default function Footer() {
           </div>
         </div>
 
+        {/* اكتشف الأكاديمية */}
         <div>
-          <h3 className="mb-6 text-lg font-bold">اكتشف النادي</h3>
+          <h3 className="mb-6 text-lg font-bold">
+            اكتشف الأكاديمية
+          </h3>
 
-          <p className="text-sm leading-8 text-white/55">
-            اكتشف الألعاب الرياضية المتاحة، وتعرّف على برامج التدريب والخدمات
-            التي يقدمها النادي.
+          <p className="text-sm leading-8 text-brand-gray/55">
+            اكتشف الألعاب الرياضية المتاحة، وتعرّف على برامج
+            التدريب والخدمات التي تقدمها أكاديمية القريتا.
           </p>
 
           <Link
             to="/sports"
-            className="mt-5 inline-flex items-center gap-2 font-bold text-brand-orange"
+            className="mt-5 inline-flex items-center gap-2 font-bold text-brand-primary"
           >
             اكتشف الألعاب
             <ArrowUpLeft size={17} />
           </Link>
         </div>
 
+        {/* معلومات التواصل */}
         <div>
-          <h3 className="mb-6 text-lg font-bold">تواصل معنا</h3>
+          <h3 className="mb-6 text-lg font-bold">
+            تواصل معنا
+          </h3>
 
-          <div className="flex flex-col gap-5 text-sm text-white/55">
+          <div className="flex flex-col gap-5 text-sm text-brand-gray/55">
             <div className="flex items-center gap-3">
-              <MapPin className="shrink-0 text-brand-orange" size={19} />
-              <span>أضف عنوان النادي هنا</span>
+              <MapPin
+                className="shrink-0 text-brand-primary"
+                size={19}
+              />
+              <span>يُضاف عنوان الأكاديمية</span>
             </div>
 
             <div className="flex items-center gap-3">
-              <Phone className="shrink-0 text-brand-orange" size={19} />
-              <span>أضف رقم التواصل هنا</span>
+              <Phone
+                className="shrink-0 text-brand-primary"
+                size={19}
+              />
+              <span>يُضاف رقم التواصل</span>
             </div>
 
             <div className="flex items-center gap-3">
-              <Mail className="shrink-0 text-brand-orange" size={19} />
-              <span>أضف البريد الإلكتروني هنا</span>
+              <Mail
+                className="shrink-0 text-brand-primary"
+                size={19}
+              />
+              <span>يُضاف البريد الإلكتروني</span>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-6 py-6 text-center text-xs text-white/40">
-        © {new Date().getFullYear()} ALGRENTA ACADEMY. جميع الحقوق محفوظة.
+      {/* حقوق النشر */}
+      <div className="border-t border-brand-gray/10 px-3 py-6 text-center text-xs text-brand-gray/40 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
+        © {new Date().getFullYear()} أكاديمية القريتا الرياضية. جميع الحقوق محفوظة.
       </div>
     </footer>
   );
