@@ -23,7 +23,11 @@ export default function Navbar() {
     <header className="absolute inset-x-0 top-0 z-50 border-b border-brand-gray/10 bg-brand-dark/90 text-brand-gray shadow-lg backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 bg-brand-gray px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
 
-        <NavLink to="/" className="flex shrink-0 items-center">
+        <NavLink
+          to="/"
+          onClick={() => setMenuOpen(false)}
+          className="flex shrink-0 items-center"
+        >
           <img
             src={logo}
             alt="ALGRENTA Academy"

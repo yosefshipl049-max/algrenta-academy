@@ -9,6 +9,9 @@ import {
   Dumbbell,
   Award,
   ShieldCheck,
+  Crown,
+  CalendarDays,
+  CheckCircle2,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -109,6 +112,27 @@ const teamHighlights = [
   },
 ];
 
+const subscriptionHighlights = [
+  {
+    number: "01",
+    title: "الباقة الأساسية",
+    description: "بداية مناسبة لاكتشاف موهبتك وتطوير مهاراتك الرياضية.",
+    icon: Dumbbell,
+  },
+  {
+    number: "02",
+    title: "الباقة المتقدمة",
+    description: "تدريب أكثر انتظامًا وفرص أكبر لتطوير مستواك.",
+    icon: Trophy,
+  },
+  {
+    number: "03",
+    title: "الباقة الاحترافية",
+    description: "تجربة تدريب متكاملة للاعبين الطموحين.",
+    icon: Crown,
+  },
+];
+
 const reveal = {
   hidden: { opacity: 0, y: 35 },
   visible: { opacity: 1, y: 0 },
@@ -126,15 +150,14 @@ export default function HomePage() {
       <Hero />
 
       {/* ABOUT ALQURTA */}
-      <section className="relative overflow-hidden bg-brand-gray py-16 text-brand-dark sm:py-20 lg:py-28">
-        <div className="mx-auto grid w-full max-w-[1500px] gap-10 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5 lg:grid-cols-2 lg:items-center lg:gap-16">
-          {/* Image */}
+      <section className="relative overflow-hidden bg-brand-gray py-20 text-brand-dark sm:py-24 lg:py-28">
+        <div className="mx-auto grid w-full max-w-[1500px] gap-12 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5 lg:grid-cols-2 lg:items-center lg:gap-16">
           <motion.div
             initial={{ opacity: 0, x: 35 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.8 }}
-            className="group relative min-h-[330px] overflow-hidden sm:min-h-[470px]"
+            className="group relative min-h-[350px] overflow-hidden sm:min-h-[500px]"
           >
             <img
               src={heroImage}
@@ -142,23 +165,23 @@ export default function HomePage() {
               className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
             />
 
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/70 via-transparent to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/80 via-brand-dark/10 to-transparent" />
 
-            <div className="absolute bottom-6 right-6 sm:bottom-10 sm:right-10">
-              <span className="text-xs font-bold tracking-[0.2em] text-brand-gray/70">
+            <div className="absolute bottom-7 right-7 sm:bottom-10 sm:right-10">
+              <span className="font-display text-xs font-bold tracking-[0.2em] text-brand-gray/70">
                 ALQURTA SPORTS ACADEMY
               </span>
-              <h3 className="mt-3 text-3xl font-black text-brand-gray sm:text-5xl">
-                شغف يصنع
+
+              <h3 className="mt-4 text-3xl font-black leading-tight text-brand-gray sm:text-5xl">
+                شغف بالرياضة،
                 <br />
-                المستقبل.
+                وطموح بلا حدود.
               </h3>
             </div>
 
             <div className="absolute right-0 top-0 h-1/3 w-2 bg-brand-primary" />
           </motion.div>
 
-          {/* Introduction */}
           <motion.div
             initial={{ opacity: 0, x: -35 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -167,31 +190,30 @@ export default function HomePage() {
           >
             <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-primary">
               <span className="h-[2px] w-9 bg-brand-primary" />
-              ABOUT ALQURTA
+              ABOUT OUR ACADEMY
             </span>
 
             <h2 className="mt-6 text-4xl font-black leading-[1.4] sm:text-6xl">
-              نكتشف الموهبة،
+              نبذة عن
               <br />
               <span className="text-brand-primary">
-                ونطوّر القدرات.
+                أكاديمية القريتا.
               </span>
             </h2>
 
-            <p className="mt-7 text-base leading-9 text-brand-dark/65 sm:text-lg sm:leading-10">
-              أكاديمية القريتا الرياضية هي مساحة تجمع بين الشغف
-              والرياضة والطموح. نعمل على اكتشاف المواهب وتنمية
-              المهارات من خلال التدريب والتعلم في بيئة تشجع
-              اللاعبين على التطور، وتعزز الثقة والانضباط وروح
-              الفريق.
+            <p className="mt-7 text-base leading-9 text-brand-dark/70 sm:text-lg sm:leading-10">
+              أكاديمية القريتا هي أكاديمية رياضية تهدف إلى تقديم
+              تجربة تجمع بين التدريب والمتعة وتطوير المهارات.
+              نؤمن أن الرياضة ليست مجرد ممارسة، بل رحلة لبناء
+              الشخصية وتعزيز الثقة والانضباط وروح الفريق.
             </p>
 
             <p className="mt-4 text-sm leading-8 text-brand-dark/55 sm:text-base">
-              هدفنا أن تكون لكل لاعب فرصة حقيقية لاكتشاف إمكانياته
-              والاستمتاع برحلته الرياضية.
+              من خلال مجموعة متنوعة من الألعاب الرياضية، نسعى
+              إلى توفير بيئة تساعد اللاعبين على اكتشاف مواهبهم،
+              وتنمية قدراتهم، والاستمرار في تحقيق أهدافهم.
             </p>
 
-            {/* Values */}
             <div className="mt-9 grid grid-cols-3 border-y border-brand-dark/15 py-6">
               {values.map((value, index) => (
                 <button
@@ -208,6 +230,7 @@ export default function HomePage() {
                   <span className="font-display text-xs font-bold">
                     {value.number}
                   </span>
+
                   <h3 className="mt-2 text-base font-black sm:text-xl">
                     {value.title}
                   </h3>
@@ -306,6 +329,7 @@ export default function HomePage() {
                       <span className="font-display text-4xl font-black text-brand-primary/70">
                         {item.number}
                       </span>
+
                       <Icon
                         size={27}
                         strokeWidth={1.6}
@@ -326,6 +350,120 @@ export default function HomePage() {
                 );
               })}
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SUBSCRIPTIONS INTRODUCTION */}
+      <section className="relative overflow-hidden bg-brand-gray py-20 text-brand-dark sm:py-24 lg:py-28">
+        <div className="mx-auto grid w-full max-w-[1500px] gap-12 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5 lg:grid-cols-2 lg:items-center lg:gap-16">
+          <motion.div
+            variants={reveal}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            transition={{ duration: 0.7 }}
+          >
+            <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-primary">
+              <span className="h-[2px] w-9 bg-brand-primary" />
+              MEMBERSHIP PLANS
+            </span>
+
+            <h2 className="mt-6 text-4xl font-black leading-[1.4] sm:text-6xl">
+              اشتراكك هو
+              <br />
+              <span className="text-brand-primary">
+                بداية رحلتك.
+              </span>
+            </h2>
+
+            <p className="mt-7 max-w-xl text-base leading-9 text-brand-dark/65 sm:text-lg sm:leading-10">
+              في أكاديمية القريتا، وفرنا باقات اشتراك متنوعة
+              لتناسب احتياجات اللاعبين وأهدافهم الرياضية.
+              سواء كنت في بداية مشوارك أو تسعى لتطوير مستواك،
+              هتلاقي الباقة المناسبة ليك وتبدأ رحلتك مع التدريب
+              والتطور خطوة بخطوة.
+            </p>
+
+            <p className="mt-4 text-sm leading-8 text-brand-dark/55 sm:text-base">
+              اختار من بين الباقات المتاحة، وتعرّف على تفاصيل
+              كل اشتراك والمميزات التي يقدمها قبل التسجيل.
+            </p>
+
+            <Link
+              to="/subscriptions"
+              className="group mt-9 inline-flex items-center gap-4 bg-brand-primary px-7 py-4 text-sm font-bold text-brand-gray transition hover:bg-brand-dark"
+            >
+              استكشف باقات الاشتراك
+              <ArrowLeft
+                size={19}
+                className="transition group-hover:-translate-x-2"
+              />
+            </Link>
+          </motion.div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            {subscriptionHighlights.map((item, index) => {
+              const Icon = item.icon;
+
+              return (
+                <motion.div
+                  key={item.number}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.6,
+                    delay: index * 0.12,
+                  }}
+                  className={`group flex min-h-[230px] flex-col justify-between p-7 transition duration-300 hover:-translate-y-1 ${
+                    index === 1
+                      ? "bg-brand-primary text-brand-gray"
+                      : "bg-brand-dark text-brand-gray"
+                  } ${index === 2 ? "sm:col-span-2 sm:min-h-[190px] sm:flex-row sm:items-center" : ""}`}
+                >
+                  <div className="flex items-center justify-between">
+                    <Icon size={30} className="text-brand-gray" />
+                    <span className="font-display text-4xl font-black text-brand-gray/30">
+                      {item.number}
+                    </span>
+                  </div>
+
+                  <div className="mt-8">
+                    <h3 className="text-xl font-black">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-3 text-sm leading-7 text-brand-gray/70">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  {index === 2 && (
+                    <div className="mt-5 hidden h-14 w-14 shrink-0 items-center justify-center border border-brand-gray/30 sm:flex">
+                      <ArrowUpLeft size={24} />
+                    </div>
+                  )}
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="mx-auto mt-12 flex max-w-[1500px] flex-wrap items-center gap-6 border-t border-brand-dark/10 px-3 pt-7 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
+          <div className="flex items-center gap-3 text-sm text-brand-dark/60">
+            <CalendarDays size={19} className="text-brand-primary" />
+            باقات بمدد تدريبية متنوعة
+          </div>
+
+          <div className="flex items-center gap-3 text-sm text-brand-dark/60">
+            <CheckCircle2 size={19} className="text-brand-primary" />
+            اختيارات تناسب أهدافك
+          </div>
+
+          <div className="flex items-center gap-3 text-sm text-brand-dark/60">
+            <Users size={19} className="text-brand-primary" />
+            تجربة تدريبية منظمة
           </div>
         </div>
       </section>
@@ -446,7 +584,6 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {/* Interactive Features */}
           <div className="grid gap-5 md:grid-cols-3">
             {features.map((feature, index) => {
               const Icon = feature.icon;
@@ -536,9 +673,11 @@ export default function HomePage() {
                 <span className="text-xs font-bold text-brand-gray/50">
                   FEATURE {selectedFeature.number}
                 </span>
+
                 <h3 className="mt-2 text-2xl font-black">
                   {selectedFeature.title}
                 </h3>
+
                 <p className="mt-2 text-sm leading-7 text-brand-gray/65">
                   {selectedFeature.description}
                 </p>

@@ -1,3 +1,4 @@
+
 import { createBrowserRouter } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
@@ -12,6 +13,10 @@ import NewsPage from "../pages/News/NewsPage";
 import GalleryPage from "../pages/Gallery/GalleryPage";
 import RegisterPage from "../pages/Register/RegisterPage";
 import ContactPage from "../pages/Contact/ContactPage";
+
+import AdminPage from "../pages/Admin/AdminPage";
+import AdminLoginPage from "../pages/AdminLogin/AdminLoginPage";
+import ProtectedAdminRoute from "../pages/Admin/ProtectedAdminRoute";
 
 const router = createBrowserRouter(
   [
@@ -31,9 +36,22 @@ const router = createBrowserRouter(
         { path: "contact", element: <ContactPage /> },
       ],
     },
+    {
+      path: "/admin/login",
+      element: <AdminLoginPage />,
+    },
+    {
+      path: "/admin",
+      element: (
+        <ProtectedAdminRoute>
+          <AdminPage />
+        </ProtectedAdminRoute>
+      ),
+    },
   ],
-{
-  basename: import.meta.env.BASE_URL,
-}
+  {
+    basename: import.meta.env.BASE_URL,
+  }
 );
+
 export default router;
