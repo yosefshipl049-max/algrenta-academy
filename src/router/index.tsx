@@ -1,3 +1,4 @@
+
 import { createBrowserRouter } from "react-router-dom";
 
 import MainLayout from "../layouts/MainLayout";
@@ -15,29 +16,34 @@ import ContactPage from "../pages/Contact/ContactPage";
 import AdminPage from "../pages/Admin/AdminPage";
 import AdminLoginPage from "../pages/AdminLogin/AdminLoginPage";
 
-export const router = createBrowserRouter([
+export const router = createBrowserRouter(
+  [
+    {
+      path: "/",
+      element: <MainLayout />,
+      children: [
+        { index: true, element: <HomePage /> },
+        { path: "about", element: <AboutPage /> },
+        { path: "sports", element: <SportsPage /> },
+        { path: "team", element: <TeamPage /> },
+        { path: "subscriptions", element: <SubscriptionsPage /> },
+        { path: "schedule", element: <SchedulePage /> },
+        { path: "news", element: <NewsPage /> },
+        { path: "gallery", element: <GalleryPage /> },
+        { path: "register", element: <RegisterPage /> },
+        { path: "contact", element: <ContactPage /> },
+      ],
+    },
+    {
+      path: "/admin-login",
+      element: <AdminLoginPage />,
+    },
+    {
+      path: "/admin",
+      element: <AdminPage />,
+    },
+  ],
   {
-    path: "/",
-    element: <MainLayout />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: "about", element: <AboutPage /> },
-      { path: "sports", element: <SportsPage /> },
-      { path: "team", element: <TeamPage /> },
-      { path: "subscriptions", element: <SubscriptionsPage /> },
-      { path: "schedule", element: <SchedulePage /> },
-      { path: "news", element: <NewsPage /> },
-      { path: "gallery", element: <GalleryPage /> },
-      { path: "register", element: <RegisterPage /> },
-      { path: "contact", element: <ContactPage /> },
-    ],
-  },
-  {
-    path: "/admin-login",
-    element: <AdminLoginPage />,
-  },
-  {
-    path: "/admin",
-    element: <AdminPage />,
-  },
-]);
+    basename: "/algrenta-academy",
+  }
+);
