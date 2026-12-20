@@ -22,8 +22,6 @@ import {
   XCircle,
   Eye,
   Trash2,
-  TrendingUp,
-  Wallet,
   UserPlus,
   Activity,
   ShieldCheck,
@@ -32,7 +30,6 @@ import {
   Filter,
   CalendarCheck,
   FileText,
-  CircleDollarSign,
   LogOut,
 } from "lucide-react";
 

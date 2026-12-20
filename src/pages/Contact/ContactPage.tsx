@@ -13,8 +13,6 @@ import {
   CheckCircle2,
   Clock,
   ShieldCheck,
-  Users,
-  Trophy,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 
