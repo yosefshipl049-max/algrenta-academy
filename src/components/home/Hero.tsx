@@ -35,7 +35,7 @@ export default function Hero() {
           <h1 className="text-5xl font-black leading-[1.35] sm:text-5xl lg:text-7xl lg:leading-[1.2]">
             اصنع قوتك.
             <br />
-            <span className="text-brand-primary">اكتشف بطلك.</span>
+            <span className="">اكتشف بطلك.</span>
           </h1>
 
           <p className="mt-7 max-w-xl text-base leading-9 text-brand-gray/80 sm:text-lg">
