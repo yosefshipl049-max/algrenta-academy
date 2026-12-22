@@ -1,15 +1,14 @@
 
 import { Link } from "react-router-dom";
 import { ArrowLeft, Play } from "lucide-react";
-import heroImage from "../../assets/images/hero.png";
-
+import color from '../../assets/images/لقطة شاشة 2026-12-20 212935.png'
 export default function Hero() {
   return (
     <section
       dir="rtl"
       className="relative flex min-h-[720px] items-center overflow-hidden bg-brand-dark text-brand-gray lg:min-h-screen"
       style={{
-        backgroundImage: `url(${heroImage})`,
+        backgroundImage: `url(${color})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}
@@ -67,7 +66,6 @@ export default function Hero() {
           PLAY. DEVELOP. EXCEL.
         </div>
       </div>
-
       <div className="absolute bottom-0 right-0 h-2 w-1/3 bg-brand-primary" />
     </section>
   );

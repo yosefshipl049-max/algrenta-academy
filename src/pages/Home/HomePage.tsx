@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -99,8 +98,7 @@ const teamHighlights = [
   {
     number: "02",
     title: "التدريب المنظم",
-    description:
-      "نعتمد على التدريب المنظم ومتابعة تطور المهارات خطوة بخطوة.",
+    description: "نعتمد على التدريب المنظم ومتابعة تطور المهارات خطوة بخطوة.",
     icon: Dumbbell,
   },
   {
@@ -150,120 +148,183 @@ export default function HomePage() {
       <Hero />
 
       {/* ABOUT ALQURTA */}
-      <section className="relative overflow-hidden bg-brand-gray py-20 text-brand-dark sm:py-24 lg:py-28">
-        <div className="mx-auto grid w-full max-w-[1500px] gap-12 px-3 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5 lg:grid-cols-2 lg:items-center lg:gap-16">
-          <motion.div
-            initial={{ opacity: 0, x: 35 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.8 }}
-            className="group relative min-h-[350px] overflow-hidden sm:min-h-[500px]"
+<section className="relative overflow-hidden bg-brand-gray py-20 text-brand-dark sm:py-24 lg:py-32">
+  {/* Decorative Background */}
+  <div className="pointer-events-none absolute -right-32 top-20 h-80 w-80 rounded-full border border-brand-primary/10" />
+  <div className="pointer-events-none absolute -right-20 top-32 h-56 w-56 rounded-full border border-brand-primary/10" />
+
+  <div
+    dir="ltr"
+    className="relative mx-auto grid w-full max-w-[1500px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16 xl:gap-24 xl:px-10"
+  >
+    {/* Image Side */}
+    <motion.div
+      dir="rtl"
+      initial={{ opacity: 0, x: 40 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.9, ease: "easeOut" }}
+      className="relative"
+    >
+      {/* Decorative Frame */}
+      <div className="absolute -bottom-4 -left-4 h-full w-full border border-brand-primary/30 sm:-bottom-6 sm:-left-6" />
+
+      <div className="group relative h-[380px] overflow-hidden bg-brand-dark shadow-2xl sm:h-[500px] lg:h-[580px]">
+        <img
+          src={heroImage}
+          alt="أكاديمية القريتا الرياضية"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105"
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/90 via-brand-dark/10 to-transparent" />
+
+        <div className="absolute inset-0 bg-brand-primary/5 transition duration-700 group-hover:bg-transparent" />
+
+        {/* Image Content */}
+        <div className="absolute bottom-0 right-0 w-full p-7 sm:p-10 lg:p-12">
+          <span className="inline-flex items-center gap-3 font-display text-[10px] font-bold tracking-[0.25em] text-brand-gray/70 sm:text-xs">
+            <span className="h-[2px] w-8 bg-brand-primary" />
+            ALQURTA SPORTS ACADEMY
+          </span>
+
+          <h3 className="mt-5 text-3xl font-black leading-[1.5] text-white sm:text-4xl lg:text-5xl">
+            شغف بالرياضة،
+            <br />
+            <span className="text-brand-gray/80">
+              وطموح بلا حدود.
+            </span>
+          </h3>
+        </div>
+
+        {/* Side Accent */}
+        <div className="absolute right-0 top-0 h-28 w-1.5 bg-brand-primary sm:h-36" />
+
+        <div className="absolute left-6 top-6 h-12 w-12 border-l border-t border-white/40 sm:left-8 sm:top-8 sm:h-16 sm:w-16" />
+      </div>
+
+      {/* Bottom Decorative Element */}
+      <div className="absolute -bottom-8 right-8 flex items-center gap-2 sm:right-12">
+        <span className="h-1.5 w-10 bg-brand-primary" />
+        <span className="h-1.5 w-3 bg-brand-primary/40" />
+        <span className="h-1.5 w-3 bg-brand-primary/20" />
+      </div>
+    </motion.div>
+
+    {/* Text Side */}
+    <motion.div
+      dir="rtl"
+      initial={{ opacity: 0, x: -40 }}
+      whileInView={{ opacity: 1, x: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.9, ease: "easeOut" }}
+      className="relative pt-5 lg:pt-0"
+    >
+      {/* Section Label */}
+      <span className="inline-flex items-center gap-3 text-[11px] font-black tracking-[0.2em] text-brand-primary sm:text-xs">
+        <span className="h-[2px] w-10 bg-brand-primary" />
+        ABOUT OUR ACADEMY
+      </span>
+
+      {/* Heading */}
+      <h2 className="mt-7 text-4xl font-black leading-[1.4] sm:text-5xl lg:text-6xl">
+        نبذة عن
+        <br />
+        <span className="relative inline-block text-brand-primary">
+          أكاديمية القريتا.
+          <span className="absolute -bottom-2 right-0 h-1 w-1/3 bg-brand-primary/30" />
+        </span>
+      </h2>
+
+      {/* Description */}
+      <p className="mt-8 text-base leading-9 text-brand-dark/75 sm:text-lg sm:leading-10">
+        أكاديمية القريتا هي أكاديمية رياضية تهدف إلى تقديم تجربة
+        تجمع بين التدريب والمتعة وتطوير المهارات. نؤمن أن الرياضة
+        ليست مجرد ممارسة، بل رحلة لبناء الشخصية وتعزيز الثقة
+        والانضباط وروح الفريق.
+      </p>
+
+      <p className="mt-5 text-sm leading-8 text-brand-dark/55 sm:text-base sm:leading-9">
+        من خلال مجموعة متنوعة من الألعاب الرياضية، نسعى إلى توفير
+        بيئة تساعد اللاعبين على اكتشاف مواهبهم، وتنمية قدراتهم،
+        والاستمرار في تحقيق أهدافهم.
+      </p>
+
+      {/* Values */}
+      <div className="mt-10 grid grid-cols-3 gap-3 border-y border-brand-dark/10 py-6 sm:gap-5">
+        {values.map((value, index) => (
+          <button
+            key={value.number}
+            type="button"
+            onClick={() => setActiveValue(index)}
+            aria-pressed={activeValue === index}
+            className={`group relative overflow-hidden border border-brand-dark/10 px-2 py-5 text-right transition-all duration-300 sm:px-4 ${
+              activeValue === index
+                ? "border-brand-primary/40 bg-brand-primary/[0.06]"
+                : "bg-transparent hover:border-brand-primary/30 hover:bg-brand-primary/[0.03]"
+            }`}
           >
-            <img
-              src={heroImage}
-              alt="أكاديمية القريتا الرياضية"
-              className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-            />
-
-            <div className="absolute inset-0 bg-gradient-to-t from-brand-dark/80 via-brand-dark/10 to-transparent" />
-
-            <div className="absolute bottom-7 right-7 sm:bottom-10 sm:right-10">
-              <span className="font-display text-xs font-bold tracking-[0.2em] text-brand-gray/70">
-                ALQURTA SPORTS ACADEMY
-              </span>
-
-              <h3 className="mt-4 text-3xl font-black leading-tight text-brand-gray sm:text-5xl">
-                شغف بالرياضة،
-                <br />
-                وطموح بلا حدود.
-              </h3>
-            </div>
-
-            <div className="absolute right-0 top-0 h-1/3 w-2 bg-brand-primary" />
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: -35 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.8 }}
-          >
-            <span className="inline-flex items-center gap-3 text-xs font-black tracking-[0.2em] text-brand-primary">
-              <span className="h-[2px] w-9 bg-brand-primary" />
-              ABOUT OUR ACADEMY
+            <span
+              className={`font-display text-xs font-bold tracking-widest transition-colors ${
+                activeValue === index
+                  ? "text-brand-primary"
+                  : "text-brand-dark/40"
+              }`}
+            >
+              {value.number}
             </span>
 
-            <h2 className="mt-6 text-4xl font-black leading-[1.4] sm:text-6xl">
-              نبذة عن
-              <br />
-              <span className="text-brand-primary">
-                أكاديمية القريتا.
-              </span>
-            </h2>
-
-            <p className="mt-7 text-base leading-9 text-brand-dark/70 sm:text-lg sm:leading-10">
-              أكاديمية القريتا هي أكاديمية رياضية تهدف إلى تقديم
-              تجربة تجمع بين التدريب والمتعة وتطوير المهارات.
-              نؤمن أن الرياضة ليست مجرد ممارسة، بل رحلة لبناء
-              الشخصية وتعزيز الثقة والانضباط وروح الفريق.
-            </p>
-
-            <p className="mt-4 text-sm leading-8 text-brand-dark/55 sm:text-base">
-              من خلال مجموعة متنوعة من الألعاب الرياضية، نسعى
-              إلى توفير بيئة تساعد اللاعبين على اكتشاف مواهبهم،
-              وتنمية قدراتهم، والاستمرار في تحقيق أهدافهم.
-            </p>
-
-            <div className="mt-9 grid grid-cols-3 border-y border-brand-dark/15 py-6">
-              {values.map((value, index) => (
-                <button
-                  key={value.number}
-                  type="button"
-                  onClick={() => setActiveValue(index)}
-                  aria-pressed={activeValue === index}
-                  className={`border-l border-brand-dark/15 px-2 text-right transition last:border-0 sm:px-4 ${
-                    activeValue === index
-                      ? "text-brand-primary"
-                      : "text-brand-dark/50 hover:text-brand-primary"
-                  }`}
-                >
-                  <span className="font-display text-xs font-bold">
-                    {value.number}
-                  </span>
-
-                  <h3 className="mt-2 text-base font-black sm:text-xl">
-                    {value.title}
-                  </h3>
-                </button>
-              ))}
-            </div>
-
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={selectedValue.number}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.2 }}
-                className="mt-5 min-h-12 text-sm leading-8 text-brand-dark/60"
-              >
-                {selectedValue.description}
-              </motion.p>
-            </AnimatePresence>
-
-            <Link
-              to="/about"
-              className="group mt-7 inline-flex items-center gap-4 bg-brand-primary px-7 py-4 text-sm font-bold text-brand-gray transition hover:bg-brand-dark"
+            <h3
+              className={`mt-3 text-sm font-black leading-7 transition-colors sm:text-lg ${
+                activeValue === index
+                  ? "text-brand-primary"
+                  : "text-brand-dark/65 group-hover:text-brand-primary"
+              }`}
             >
-              اكتشف المزيد عن الأكاديمية
-              <ArrowLeft
-                size={19}
-                className="transition group-hover:-translate-x-2"
-              />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+              {value.title}
+            </h3>
+
+            <span
+              className={`absolute bottom-0 right-0 h-[3px] transition-all duration-300 ${
+                activeValue === index
+                  ? "w-full bg-brand-primary"
+                  : "w-0 bg-brand-primary group-hover:w-full"
+              }`}
+            />
+          </button>
+        ))}
+      </div>
+
+      {/* Selected Value Description */}
+      <AnimatePresence mode="wait">
+        <motion.p
+          key={selectedValue.number}
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -10 }}
+          transition={{ duration: 0.25 }}
+          className="mt-6 min-h-14 border-r-2 border-brand-primary/40 pr-4 text-sm leading-8 text-brand-dark/60 sm:text-base"
+        >
+          {selectedValue.description}
+        </motion.p>
+      </AnimatePresence>
+
+      {/* CTA */}
+      <Link
+        to="/about"
+        className="group mt-8 inline-flex items-center gap-5 bg-brand-primary px-7 py-4 text-sm font-bold text-brand-gray shadow-lg shadow-brand-primary/10 transition-all duration-300 hover:-translate-y-1 hover:bg-brand-dark hover:shadow-xl sm:px-9 sm:py-5"
+      >
+        اكتشف المزيد عن الأكاديمية
+
+        <span className="flex h-8 w-8 items-center justify-center border border-white/30 transition-all duration-300 group-hover:border-white group-hover:bg-white/10">
+          <ArrowLeft
+            size={18}
+            className="transition-transform duration-300 group-hover:-translate-x-1"
+          />
+        </span>
+      </Link>
+    </motion.div>
+  </div>
+</section>
 
       {/* TEAM INTRODUCTION */}
       <section className="relative overflow-hidden bg-brand-dark py-20 text-brand-gray sm:py-24 lg:py-28">
@@ -284,17 +345,13 @@ export default function HomePage() {
               <h2 className="mt-7 text-4xl font-black leading-[1.4] sm:text-6xl">
                 وراء كل لاعب
                 <br />
-                <span className="text-brand-primary">
-                  فريق يصنع الفرق.
-                </span>
+                <span className="text-brand-primary">فريق يصنع الفرق.</span>
               </h2>
 
               <p className="mt-7 max-w-xl text-base leading-9 text-brand-gray/65 sm:text-lg sm:leading-10">
-                نؤمن أن نجاح اللاعب لا يعتمد على الموهبة فقط،
-                بل يحتاج إلى توجيه وتدريب ومتابعة مستمرة.
-                لذلك نهتم ببناء بيئة تدريبية تساعد كل لاعب
-                على التعلم، وتطوير قدراته، والوصول إلى أفضل
-                مستوى ممكن.
+                نؤمن أن نجاح اللاعب لا يعتمد على الموهبة فقط، بل يحتاج إلى توجيه
+                وتدريب ومتابعة مستمرة. لذلك نهتم ببناء بيئة تدريبية تساعد كل
+                لاعب على التعلم، وتطوير قدراته، والوصول إلى أفضل مستوى ممكن.
               </p>
 
               <Link
@@ -372,22 +429,19 @@ export default function HomePage() {
             <h2 className="mt-6 text-4xl font-black leading-[1.4] sm:text-6xl">
               اشتراكك هو
               <br />
-              <span className="text-brand-primary">
-                بداية رحلتك.
-              </span>
+              <span className="text-brand-primary">بداية رحلتك.</span>
             </h2>
 
             <p className="mt-7 max-w-xl text-base leading-9 text-brand-dark/65 sm:text-lg sm:leading-10">
-              في أكاديمية القريتا، وفرنا باقات اشتراك متنوعة
-              لتناسب احتياجات اللاعبين وأهدافهم الرياضية.
-              سواء كنت في بداية مشوارك أو تسعى لتطوير مستواك،
-              هتلاقي الباقة المناسبة ليك وتبدأ رحلتك مع التدريب
+              في أكاديمية القريتا، وفرنا باقات اشتراك متنوعة لتناسب احتياجات
+              اللاعبين وأهدافهم الرياضية. سواء كنت في بداية مشوارك أو تسعى
+              لتطوير مستواك، هتلاقي الباقة المناسبة ليك وتبدأ رحلتك مع التدريب
               والتطور خطوة بخطوة.
             </p>
 
             <p className="mt-4 text-sm leading-8 text-brand-dark/55 sm:text-base">
-              اختار من بين الباقات المتاحة، وتعرّف على تفاصيل
-              كل اشتراك والمميزات التي يقدمها قبل التسجيل.
+              اختار من بين الباقات المتاحة، وتعرّف على تفاصيل كل اشتراك والمميزات
+              التي يقدمها قبل التسجيل.
             </p>
 
             <Link
@@ -430,9 +484,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="mt-8">
-                    <h3 className="text-xl font-black">
-                      {item.title}
-                    </h3>
+                    <h3 className="text-xl font-black">{item.title}</h3>
 
                     <p className="mt-3 text-sm leading-7 text-brand-gray/70">
                       {item.description}
@@ -487,16 +539,13 @@ export default function HomePage() {
               <h2 className="mt-6 text-4xl leading-tight font-black sm:text-5xl">
                 عالم من الرياضة
                 <br />
-                <span className="text-brand-primary">
-                  والشغف والطموح.
-                </span>
+                <span className="text-brand-primary">والشغف والطموح.</span>
               </h2>
 
               <p className="mt-7 max-w-xl text-base leading-9 text-brand-gray/65 sm:text-lg">
-                في أكاديمية القريتا، بنوفر تجربة رياضية متنوعة
-                تجمع بين المتعة والتطور. من كرة القدم والسباحة
-                إلى البادل وكرة السلة، بنهتم بتنمية المهارات،
-                وتعزيز الثقة، وتشجيع كل لاعب على اكتشاف قدراته
+                في أكاديمية القريتا، بنوفر تجربة رياضية متنوعة تجمع بين المتعة
+                والتطور. من كرة القدم والسباحة إلى البادل وكرة السلة، بنهتم
+                بتنمية المهارات، وتعزيز الثقة، وتشجيع كل لاعب على اكتشاف قدراته
                 والوصول لأفضل مستوى.
               </p>
 
@@ -618,9 +667,7 @@ export default function HomePage() {
                       size={30}
                       strokeWidth={1.7}
                       className={
-                        isActive
-                          ? "text-brand-gray"
-                          : "text-brand-primary"
+                        isActive ? "text-brand-gray" : "text-brand-primary"
                       }
                     />
                   </div>
@@ -631,9 +678,7 @@ export default function HomePage() {
 
                   <p
                     className={`mt-3 text-sm leading-8 ${
-                      isActive
-                        ? "text-brand-gray/80"
-                        : "text-brand-dark/60"
+                      isActive ? "text-brand-gray/80" : "text-brand-dark/60"
                     }`}
                   >
                     {feature.description}

@@ -1,6 +1,6 @@
-
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import ContentManagement from "./ContentManagement";
 import {
   LayoutDashboard,
   Users,
@@ -8,7 +8,6 @@ import {
   CreditCard,
   Dumbbell,
   Newspaper,
-  Image,
   Mail,
   Settings,
   Search,
@@ -25,12 +24,11 @@ import {
   UserPlus,
   Activity,
   ShieldCheck,
-  Phone,
   Save,
   Filter,
-  CalendarCheck,
   FileText,
   LogOut,
+  RefreshCw,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
@@ -75,6 +73,14 @@ type Member = {
   status: MemberStatus;
 };
 
+type Sport = {
+  id: string;
+  slug: string;
+  name: string;
+  is_active: boolean;
+  created_at: string;
+};
+
 const navigation: {
   id: Tab;
   label: string;
@@ -105,9 +111,7 @@ function StatusBadge({ status }: { status: string }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold ${
-        styles[status] ?? "bg-gray-100 text-gray-600"
-      }`}
+      className={`inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold ${styles[status] ?? "bg-gray-100 text-gray-600"}`}
     >
       {status}
     </span>
@@ -211,10 +215,10 @@ export default function AdminPage() {
   const [membersLoading, setMembersLoading] = useState(true);
   const [membersError, setMembersError] = useState("");
 
-  const [updatingRegistrationId, setUpdatingRegistrationId] =
-    useState<string | null>(null);
-  const [updatingMemberId, setUpdatingMemberId] =
-    useState<string | null>(null);
+  const [updatingRegistrationId, setUpdatingRegistrationId] = useState<
+    string | null
+  >(null);
+  const [updatingMemberId, setUpdatingMemberId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const [selectedRegistration, setSelectedRegistration] =
@@ -226,15 +230,13 @@ export default function AdminPage() {
   const [newMemberName, setNewMemberName] = useState("");
   const [newMemberPhone, setNewMemberPhone] = useState("");
   const [newMemberSport, setNewMemberSport] = useState("كرة القدم");
-
   const [newSportName, setNewSportName] = useState("");
 
-  const [sports, setSports] = useState([
-    "كرة القدم",
-    "السباحة",
-    "البادل",
-    "كرة السلة",
-  ]);
+  const [sports, setSports] = useState<Sport[]>([]);
+  const [sportsLoading, setSportsLoading] = useState(true);
+  const [sportsError, setSportsError] = useState("");
+  const [addingSport, setAddingSport] = useState(false);
+  const [deletingSportId, setDeletingSportId] = useState<string | null>(null);
 
   const [notice, setNotice] = useState("");
   const [settingsSaved, setSettingsSaved] = useState(false);
@@ -244,7 +246,29 @@ export default function AdminPage() {
     window.setTimeout(() => setNotice(""), 3000);
   };
 
-  // تحميل طلبات التسجيل
+  async function loadSports() {
+    setSportsLoading(true);
+    setSportsError("");
+
+    const { data, error } = await supabase
+      .from("academy_sports")
+      .select("id, slug, name, is_active, created_at")
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      setSportsError(error.message);
+      setSports([]);
+    } else {
+      setSports((data ?? []) as Sport[]);
+    }
+
+    setSportsLoading(false);
+  }
+
+  useEffect(() => {
+    void loadSports();
+  }, []);
+
   const fetchRegistrations = async () => {
     setRegistrationsLoading(true);
     setRegistrationsError("");
@@ -283,7 +307,7 @@ export default function AdminPage() {
           ? "ذكر"
           : row.gender === "female"
             ? "أنثى"
-            : row.gender ?? "",
+            : (row.gender ?? ""),
       parentName: row.parent_name ?? "",
       notes: row.notes ?? "",
     }));
@@ -292,7 +316,6 @@ export default function AdminPage() {
     setRegistrationsLoading(false);
   };
 
-  // تحميل الأعضاء
   const fetchMembers = async () => {
     setMembersLoading(true);
     setMembersError("");
@@ -311,9 +334,7 @@ export default function AdminPage() {
 
     const mapped: Member[] = (data ?? []).map((row: any) => ({
       id: String(row.id),
-      registrationId: row.registration_id
-        ? String(row.registration_id)
-        : null,
+      registrationId: row.registration_id ? String(row.registration_id) : null,
       name: row.player_name ?? "",
       phone: row.phone ?? "",
       sport: row.sport ?? "",
@@ -341,11 +362,7 @@ export default function AdminPage() {
   const newRegistrations = registrations.filter(
     (item) => item.status === "جديد",
   ).length;
-
-  const activeMembers = members.filter(
-    (item) => item.status === "نشط",
-  ).length;
-
+  const activeMembers = members.filter((item) => item.status === "نشط").length;
   const acceptedRegistrations = registrations.filter(
     (item) => item.status === "مقبول",
   ).length;
@@ -357,11 +374,8 @@ export default function AdminPage() {
           item.name.includes(search) ||
           item.phone.includes(search) ||
           item.sport.includes(search);
-
         const matchesStatus =
-          registrationFilter === "الكل" ||
-          item.status === registrationFilter;
-
+          registrationFilter === "الكل" || item.status === registrationFilter;
         return matchesSearch && matchesStatus;
       }),
     [registrations, search, registrationFilter],
@@ -374,10 +388,8 @@ export default function AdminPage() {
           item.name.includes(search) ||
           item.phone.includes(search) ||
           item.sport.includes(search);
-
         const matchesStatus =
           memberFilter === "الكل" || item.status === memberFilter;
-
         return matchesSearch && matchesStatus;
       }),
     [members, search, memberFilter],
@@ -390,11 +402,7 @@ export default function AdminPage() {
     setSelectedRegistration(null);
   };
 
-  // تحديث حالة طلب التسجيل
-  const updateRegistration = async (
-    id: string,
-    status: RegistrationStatus,
-  ) => {
+  const updateRegistration = async (id: string, status: RegistrationStatus) => {
     if (updatingRegistrationId) return;
 
     const databaseStatus =
@@ -403,7 +411,6 @@ export default function AdminPage() {
         : status === "مرفوض"
           ? "rejected"
           : "pending";
-
     setUpdatingRegistrationId(id);
 
     const { error } = await supabase
@@ -422,23 +429,20 @@ export default function AdminPage() {
     setRegistrations((current) =>
       current.map((item) => (item.id === id ? { ...item, status } : item)),
     );
-
     setSelectedRegistration((current) =>
       current?.id === id ? { ...current, status } : current,
     );
-
     showNotice("تم تحديث حالة طلب التسجيل.");
   };
 
-  // حذف طلب تسجيل
   const deleteRegistration = async (id: string) => {
     if (deletingId) return;
-
-    const confirmed = window.confirm(
-      "هل أنت متأكد من حذف طلب التسجيل؟ لا يمكن التراجع عن هذا الإجراء.",
-    );
-
-    if (!confirmed) return;
+    if (
+      !window.confirm(
+        "هل أنت متأكد من حذف طلب التسجيل؟ لا يمكن التراجع عن هذا الإجراء.",
+      )
+    )
+      return;
 
     setDeletingId(id);
 
@@ -447,17 +451,12 @@ export default function AdminPage() {
         .from("academy_registrations")
         .delete()
         .eq("id", id);
-
       if (error) throw error;
 
-      setRegistrations((current) =>
-        current.filter((item) => item.id !== id),
-      );
-
+      setRegistrations((current) => current.filter((item) => item.id !== id));
       setSelectedRegistration((current) =>
         current?.id === id ? null : current,
       );
-
       showNotice("تم حذف طلب التسجيل بنجاح.");
     } catch (error) {
       console.error(error);
@@ -467,18 +466,16 @@ export default function AdminPage() {
     }
   };
 
-  // حذف العضو وطلب التسجيل المرتبط به
   const deleteMember = async (id: string) => {
     if (deletingId) return;
-
-    const confirmed = window.confirm(
-      "سيتم حذف العضو وطلب التسجيل المرتبط به. هل تريد المتابعة؟",
-    );
-
-    if (!confirmed) return;
+    if (
+      !window.confirm(
+        "سيتم حذف العضو وطلب التسجيل المرتبط به. هل تريد المتابعة؟",
+      )
+    )
+      return;
 
     const memberToDelete = members.find((member) => member.id === id);
-
     setDeletingId(id);
 
     try {
@@ -486,7 +483,6 @@ export default function AdminPage() {
         "delete_academy_member_and_registration",
         { p_member_id: id },
       );
-
       if (error) throw error;
 
       if (!data) {
@@ -494,15 +490,12 @@ export default function AdminPage() {
         return;
       }
 
-      setMembers((current) =>
-        current.filter((member) => member.id !== id),
-      );
+      setMembers((current) => current.filter((member) => member.id !== id));
 
       if (memberToDelete?.registrationId) {
         setRegistrations((current) =>
           current.filter(
-            (registration) =>
-              registration.id !== memberToDelete.registrationId,
+            (registration) => registration.id !== memberToDelete.registrationId,
           ),
         );
       }
@@ -516,11 +509,7 @@ export default function AdminPage() {
     }
   };
 
-  // تغيير حالة العضو
-  const changeMemberStatus = async (
-    id: string,
-    status: MemberStatus,
-  ) => {
+  const changeMemberStatus = async (id: string, status: MemberStatus) => {
     if (updatingMemberId) return;
 
     const databaseStatus =
@@ -529,14 +518,12 @@ export default function AdminPage() {
         : status === "غير نشط"
           ? "inactive"
           : "pending";
-
     setUpdatingMemberId(id);
 
     const { error } = await supabase
       .from("academy_members")
       .update({ membership_status: databaseStatus })
       .eq("id", id);
-
     setUpdatingMemberId(null);
 
     if (error) {
@@ -550,11 +537,9 @@ export default function AdminPage() {
         member.id === id ? { ...member, status } : member,
       ),
     );
-
     showNotice("تم تحديث حالة العضو.");
   };
 
-  // إضافة عضو يدويًا
   const addMember = () => {
     if (!newMemberName.trim() || !newMemberPhone.trim()) {
       showNotice("أدخل اسم اللاعب ورقم الهاتف.");
@@ -571,8 +556,7 @@ export default function AdminPage() {
     );
   };
 
-  // إضافة لعبة - واجهة محلية مؤقتًا
-  const addSport = () => {
+  async function addSport() {
     const name = newSportName.trim();
 
     if (!name) {
@@ -580,16 +564,61 @@ export default function AdminPage() {
       return;
     }
 
-    if (sports.includes(name)) {
+    if (
+      sports.some(
+        (sport) => sport.name.trim().toLowerCase() === name.toLowerCase(),
+      )
+    ) {
       showNotice("اللعبة موجودة بالفعل.");
       return;
     }
 
-    setSports((current) => [...current, name]);
+    setAddingSport(true);
+
+    const slug = `${name.toLowerCase().replace(/\s+/g, "-")}-${crypto.randomUUID().slice(0, 8)}`;
+
+    const { error } = await supabase.from("academy_sports").insert({
+      name,
+      slug,
+      is_active: true,
+    });
+
+    setAddingSport(false);
+
+    if (error) {
+      console.error(error);
+      showNotice(`تعذرت إضافة اللعبة: ${error.message}`);
+      return;
+    }
+
     setNewSportName("");
     setShowAddSport(false);
-    showNotice("تمت إضافة اللعبة في الواجهة الحالية.");
-  };
+    await loadSports();
+    showNotice("تمت إضافة اللعبة بنجاح.");
+  }
+
+  async function deleteSport(sport: Sport) {
+    if (deletingSportId) return;
+    if (!window.confirm(`هل تريد حذف لعبة "${sport.name}"؟`)) return;
+
+    setDeletingSportId(sport.id);
+
+    const { error } = await supabase
+      .from("academy_sports")
+      .delete()
+      .eq("id", sport.id);
+
+    setDeletingSportId(null);
+
+    if (error) {
+      console.error(error);
+      showNotice(`تعذر حذف اللعبة: ${error.message}`);
+      return;
+    }
+
+    await loadSports();
+    showNotice("تم حذف اللعبة بنجاح.");
+  }
 
   const pageTitles: Record<Tab, string> = {
     overview: "الرئيسية",
@@ -641,9 +670,7 @@ export default function AdminPage() {
         </AnimatePresence>
 
         <aside
-          className={`fixed inset-y-0 right-0 z-50 flex w-[270px] flex-col bg-brand-dark text-white transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${
-            sidebarOpen ? "translate-x-0" : "translate-x-full"
-          }`}
+          className={`fixed inset-y-0 right-0 z-50 flex w-[270px] flex-col bg-brand-dark text-white transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ${sidebarOpen ? "translate-x-0" : "translate-x-full"}`}
         >
           <div className="flex h-[82px] items-center justify-between border-b border-white/10 px-6">
             <div>
@@ -652,7 +679,6 @@ export default function AdminPage() {
                 ADMINISTRATION
               </p>
             </div>
-
             <button
               onClick={() => setSidebarOpen(false)}
               aria-label="إغلاق القائمة"
@@ -678,26 +704,19 @@ export default function AdminPage() {
             <p className="mb-3 px-3 text-[10px] font-bold tracking-widest text-white/30">
               القائمة الرئيسية
             </p>
-
             {navigation.map((item) => {
               const Icon = item.icon;
               const active = activeTab === item.id;
-
               return (
                 <button
                   key={item.id}
                   onClick={() => changeTab(item.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition ${
-                    active
-                      ? "bg-brand-primary text-white"
-                      : "text-white/55 hover:bg-white/5 hover:text-white"
-                  }`}
+                  className={`flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-sm font-semibold transition ${active ? "bg-brand-primary text-white" : "text-white/55 hover:bg-white/5 hover:text-white"}`}
                 >
                   <span className="flex items-center gap-3">
                     <Icon size={18} />
                     {item.label}
                   </span>
-
                   {item.id === "registrations" && newRegistrations > 0 && (
                     <span className="flex size-5 items-center justify-center rounded-full bg-white text-[10px] font-black text-brand-primary">
                       {newRegistrations}
@@ -715,25 +734,18 @@ export default function AdminPage() {
                 حالة لوحة الإدارة
               </div>
               <p className="mt-2 text-[11px] leading-6 text-white/40">
-                طلبات التسجيل والأعضاء متصلون بقاعدة البيانات.
-                <br />
-                بعض الأقسام الأخرى تحتاج إلى ربط إضافي.
+                طلبات التسجيل والأعضاء والألعاب الرياضية متصلون بقاعدة البيانات.
               </p>
             </div>
-
             <button
               onClick={async () => {
-                const confirmed = window.confirm("هل تريد تسجيل الخروج؟");
-                if (!confirmed) return;
-
+                if (!window.confirm("هل تريد تسجيل الخروج؟")) return;
                 const { error } = await supabase.auth.signOut();
-
                 if (error) {
                   console.error(error);
                   showNotice("تعذر تسجيل الخروج.");
                   return;
                 }
-
                 window.location.href = "/login";
               }}
               className="mt-3 flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm text-white/50 transition hover:bg-white/5 hover:text-white"
@@ -754,7 +766,6 @@ export default function AdminPage() {
               >
                 <Menu size={20} />
               </button>
-
               <div>
                 <p className="text-[11px] text-brand-dark/40">
                   لوحة التحكم / {pageTitles[activeTab]}
@@ -764,10 +775,8 @@ export default function AdminPage() {
                 </h1>
               </div>
             </div>
-
             <div className="flex items-center gap-2 sm:gap-4">
-              {(activeTab === "registrations" ||
-                activeTab === "members") && (
+              {(activeTab === "registrations" || activeTab === "members") && (
                 <div className="relative hidden sm:block">
                   <Search
                     size={17}
@@ -781,7 +790,6 @@ export default function AdminPage() {
                   />
                 </div>
               )}
-
               <button
                 onClick={() => changeTab("registrations")}
                 aria-label="الإشعارات"
@@ -792,9 +800,7 @@ export default function AdminPage() {
                   <span className="absolute -right-1 -top-1 size-2.5 rounded-full border-2 border-white bg-brand-primary" />
                 )}
               </button>
-
               <div className="hidden h-9 w-px bg-brand-dark/10 sm:block" />
-
               <div className="hidden items-center gap-3 sm:flex">
                 <div className="text-left">
                   <p className="text-xs font-bold">مدير الأكاديمية</p>
@@ -810,7 +816,6 @@ export default function AdminPage() {
           </header>
 
           <div className="px-3 py-7 min-[576px]:px-4 md:px-[18px] min-[993px]:px-5">
-            {/* الرئيسية */}
             {activeTab === "overview" && (
               <motion.div
                 key="overview"
@@ -827,7 +832,6 @@ export default function AdminPage() {
                         تابع نشاط أكاديمية القريتا من مكان واحد.
                       </p>
                     </div>
-
                     <button
                       onClick={() => changeTab("registrations")}
                       className="flex items-center justify-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-primary/90"
@@ -836,14 +840,12 @@ export default function AdminPage() {
                       <ArrowUpLeft size={17} />
                     </button>
                   </div>
-
                   <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-6 text-amber-800">
                     <strong>تنبيه:</strong> أرقام الأعضاء والطلبات حقيقية من
                     قاعدة البيانات. لا يتم عرض إيرادات فعلية لعدم وجود سجل
                     مدفوعات مؤكد.
                   </div>
                 </div>
-
                 <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
                   <StatCard
                     title="إجمالي الأعضاء"
@@ -874,7 +876,6 @@ export default function AdminPage() {
                     detail="طلبات تم قبولها"
                   />
                 </div>
-
                 <div className="mt-6 grid grid-cols-1 gap-5 xl:grid-cols-3">
                   <div className="rounded-2xl border border-brand-dark/5 bg-white p-5 xl:col-span-2">
                     <div className="mb-6 flex items-center justify-between">
@@ -892,7 +893,6 @@ export default function AdminPage() {
                         <ChevronLeft size={15} />
                       </button>
                     </div>
-
                     {registrationsLoading ? (
                       <p className="py-10 text-center text-sm text-brand-dark/50">
                         جاري تحميل الطلبات...
@@ -953,13 +953,11 @@ export default function AdminPage() {
                       </DataTable>
                     )}
                   </div>
-
                   <div className="rounded-2xl border border-brand-dark/5 bg-white p-5">
                     <h3 className="font-black">إجراءات سريعة</h3>
                     <p className="mt-1 text-xs text-brand-dark/40">
                       الوصول السريع لأهم الأقسام
                     </p>
-
                     <div className="mt-5 space-y-3">
                       {[
                         {
@@ -984,7 +982,6 @@ export default function AdminPage() {
                         },
                       ].map((item) => {
                         const Icon = item.icon;
-
                         return (
                           <button
                             key={item.label}
@@ -1005,7 +1002,6 @@ export default function AdminPage() {
                     </div>
                   </div>
                 </div>
-
                 <div className="mt-5 rounded-2xl border border-brand-dark/5 bg-white p-5">
                   <div className="mb-5 flex items-center justify-between">
                     <div>
@@ -1016,7 +1012,6 @@ export default function AdminPage() {
                     </div>
                     <Activity className="text-brand-primary" size={21} />
                   </div>
-
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                     {[
                       {
@@ -1033,9 +1028,8 @@ export default function AdminPage() {
                       },
                       {
                         title: "أعضاء معلقون",
-                        count: members.filter(
-                          (item) => item.status === "معلق",
-                        ).length,
+                        count: members.filter((item) => item.status === "معلق")
+                          .length,
                         color: "bg-amber-500",
                       },
                     ].map((item) => (
@@ -1044,7 +1038,9 @@ export default function AdminPage() {
                         className="rounded-xl bg-brand-gray p-4"
                       >
                         <div className="flex items-center gap-2 text-xs text-brand-dark/55">
-                          <span className={`size-2 rounded-full ${item.color}`} />
+                          <span
+                            className={`size-2 rounded-full ${item.color}`}
+                          />
                           {item.title}
                         </div>
                         <p className="mt-3 text-2xl font-black">
@@ -1057,7 +1053,6 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-            {/* طلبات التسجيل */}
             {activeTab === "registrations" && (
               <motion.div
                 key="registrations"
@@ -1068,7 +1063,6 @@ export default function AdminPage() {
                   title="طلبات التسجيل الإلكتروني"
                   description="راجع طلبات اللاعبين الجدد ووافق على انضمامهم للأكاديمية."
                 />
-
                 <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {[
                     {
@@ -1098,7 +1092,6 @@ export default function AdminPage() {
                     </div>
                   ))}
                 </div>
-
                 <div className="mb-4 flex flex-col gap-3 rounded-2xl border border-brand-dark/5 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="relative flex-1 sm:max-w-sm">
                     <Search
@@ -1112,7 +1105,6 @@ export default function AdminPage() {
                       className="h-11 w-full rounded-xl border border-brand-dark/10 pr-10 pl-3 text-xs outline-none focus:border-brand-primary"
                     />
                   </div>
-
                   <div className="flex items-center gap-2">
                     <Filter size={16} className="text-brand-dark/40" />
                     <select
@@ -1129,7 +1121,6 @@ export default function AdminPage() {
                     </select>
                   </div>
                 </div>
-
                 <div className="rounded-2xl border border-brand-dark/5 bg-white p-4 sm:p-5">
                   {registrationsLoading ? (
                     <p className="py-12 text-center text-sm text-brand-dark/50">
@@ -1188,15 +1179,12 @@ export default function AdminPage() {
                             <td className="py-4">
                               <div className="flex items-center gap-1">
                                 <button
-                                  onClick={() =>
-                                    setSelectedRegistration(item)
-                                  }
+                                  onClick={() => setSelectedRegistration(item)}
                                   aria-label="عرض التفاصيل"
                                   className="rounded-lg p-2 text-brand-dark/50 hover:bg-brand-gray"
                                 >
                                   <Eye size={16} />
                                 </button>
-
                                 {item.status === "جديد" && (
                                   <>
                                     <button
@@ -1211,7 +1199,6 @@ export default function AdminPage() {
                                     >
                                       <Check size={17} />
                                     </button>
-
                                     <button
                                       disabled={
                                         updatingRegistrationId === item.id
@@ -1226,7 +1213,6 @@ export default function AdminPage() {
                                     </button>
                                   </>
                                 )}
-
                                 <button
                                   disabled={deletingId === item.id}
                                   onClick={() => deleteRegistration(item.id)}
@@ -1246,7 +1232,6 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-            {/* الأعضاء */}
             {activeTab === "members" && (
               <motion.div
                 key="members"
@@ -1266,7 +1251,6 @@ export default function AdminPage() {
                     </button>
                   }
                 />
-
                 <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="rounded-xl bg-white p-4">
                     <p className="text-xs text-brand-dark/50">إجمالي الأعضاء</p>
@@ -1289,7 +1273,6 @@ export default function AdminPage() {
                     </p>
                   </div>
                 </div>
-
                 <div className="mb-4 flex flex-col gap-3 rounded-2xl bg-white p-4 sm:flex-row sm:items-center">
                   <div className="relative flex-1">
                     <Search
@@ -1303,7 +1286,6 @@ export default function AdminPage() {
                       className="h-11 w-full rounded-xl border border-brand-dark/10 pr-10 pl-3 text-xs outline-none focus:border-brand-primary"
                     />
                   </div>
-
                   <select
                     value={memberFilter}
                     onChange={(event) => setMemberFilter(event.target.value)}
@@ -1315,7 +1297,6 @@ export default function AdminPage() {
                     <option>معلق</option>
                   </select>
                 </div>
-
                 <div className="rounded-2xl border border-brand-dark/5 bg-white p-4 sm:p-5">
                   {membersLoading ? (
                     <p className="py-12 text-center text-sm text-brand-dark/50">
@@ -1387,7 +1368,6 @@ export default function AdminPage() {
                                   <option>غير نشط</option>
                                   <option>معلق</option>
                                 </select>
-
                                 <button
                                   disabled={deletingId === item.id}
                                   onClick={() => deleteMember(item.id)}
@@ -1407,7 +1387,6 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-            {/* الاشتراكات */}
             {activeTab === "subscriptions" && (
               <motion.div
                 key="subscriptions"
@@ -1418,7 +1397,7 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-            {/* الألعاب الرياضية */}
+            {/* الألعاب الرياضية المرتبطة بقاعدة البيانات */}
             {activeTab === "sports" && (
               <motion.div
                 key="sports"
@@ -1429,145 +1408,93 @@ export default function AdminPage() {
                   title="الألعاب الرياضية"
                   description="إدارة الألعاب المتاحة داخل أكاديمية القريتا."
                   action={
-                    <button
-                      onClick={() => setShowAddSport(true)}
-                      className="flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white"
-                    >
-                      <Plus size={17} />
-                      إضافة لعبة
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => void loadSports()}
+                        disabled={sportsLoading}
+                        className="flex items-center gap-2 rounded-xl border border-brand-dark/10 px-4 py-3 text-sm font-bold disabled:opacity-50"
+                      >
+                        <RefreshCw size={16} />
+                        تحديث
+                      </button>
+                      <button
+                        onClick={() => setShowAddSport(true)}
+                        className="flex items-center gap-2 rounded-xl bg-brand-primary px-5 py-3 text-sm font-bold text-white"
+                      >
+                        <Plus size={17} />
+                        إضافة لعبة
+                      </button>
+                    </div>
                   }
                 />
 
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {sports.map((sport, index) => (
-                    <div
-                      key={sport}
-                      className="rounded-2xl border border-brand-dark/5 bg-white p-5"
+                {sportsError && (
+                  <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    {sportsError}
+                    <button
+                      onClick={() => void loadSports()}
+                      className="mr-3 font-bold underline"
                     >
-                      <div className="flex items-center justify-between">
-                        <div className="flex size-12 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-                          <Dumbbell size={23} />
-                        </div>
-                        <span className="text-xs font-bold text-brand-dark/30">
-                          {String(index + 1).padStart(2, "0")}
-                        </span>
-                      </div>
+                      إعادة المحاولة
+                    </button>
+                  </div>
+                )}
 
-                      <h3 className="mt-5 font-black">{sport}</h3>
-                      <p className="mt-2 text-xs text-brand-dark/45">
-                        لعبة ضمن أنشطة الأكاديمية
-                      </p>
-
-                      <button
-                        onClick={() => {
-                          if (!window.confirm(`هل تريد حذف لعبة ${sport}؟`))
-                            return;
-
-                          setSports((current) =>
-                            current.filter((item) => item !== sport),
-                          );
-
-                          showNotice("تم حذف اللعبة من الواجهة الحالية.");
-                        }}
-                        className="mt-5 flex items-center gap-2 text-xs font-bold text-red-500"
+                {sportsLoading ? (
+                  <div className="rounded-2xl bg-white p-12 text-center text-sm text-brand-dark/50">
+                    جاري تحميل الألعاب الرياضية...
+                  </div>
+                ) : sports.length === 0 ? (
+                  <div className="rounded-2xl border border-brand-dark/5 bg-white">
+                    <EmptyState
+                      title="لا توجد ألعاب"
+                      description="يمكنك إضافة الألعاب الرياضية من الزر بالأعلى."
+                    />
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                    {sports.map((sport, index) => (
+                      <motion.div
+                        key={sport.id}
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="rounded-2xl border border-brand-dark/5 bg-white p-5"
                       >
-                        <Trash2 size={15} />
-                        حذف اللعبة
-                      </button>
-                    </div>
-                  ))}
-                </div>
-
-                {sports.length === 0 && (
-                  <EmptyState
-                    title="لا توجد ألعاب"
-                    description="يمكنك إضافة الألعاب الرياضية من الزر بالأعلى."
-                  />
+                        <div className="flex items-center justify-between">
+                          <div className="flex size-12 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
+                            <Dumbbell size={23} />
+                          </div>
+                          <span className="text-xs font-bold text-brand-dark/30">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                        </div>
+                        <h3 className="mt-5 font-black">{sport.name}</h3>
+                        <p className="mt-2 text-xs text-brand-dark/45">
+                          لعبة ضمن أنشطة الأكاديمية
+                        </p>
+                        <span
+                          className={`mt-3 inline-flex rounded-full px-3 py-1 text-xs font-bold ${sport.is_active ? "bg-emerald-50 text-emerald-700" : "bg-gray-100 text-gray-500"}`}
+                        >
+                          {sport.is_active ? "مفعلة" : "متوقفة"}
+                        </span>
+                        <button
+                          disabled={deletingSportId === sport.id}
+                          onClick={() => void deleteSport(sport)}
+                          className="mt-5 flex items-center gap-2 text-xs font-bold text-red-500 disabled:opacity-50"
+                        >
+                          <Trash2 size={15} />
+                          {deletingSportId === sport.id
+                            ? "جاري الحذف..."
+                            : "حذف اللعبة"}
+                        </button>
+                      </motion.div>
+                    ))}
+                  </div>
                 )}
               </motion.div>
             )}
+            {activeTab === "content" && <ContentManagement />}
 
-            {/* محتوى الموقع */}
-            {activeTab === "content" && (
-              <motion.div
-                key="content"
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <SectionHeading
-                  title="إدارة محتوى الموقع"
-                  description="الأقسام التي سيتم التحكم في محتواها من لوحة الإدارة."
-                />
-
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-                  {[
-                    {
-                      title: "المدربين",
-                      description: "إضافة وتعديل بيانات المدربين وصورهم.",
-                      icon: Users,
-                    },
-                    {
-                      title: "الأخبار والمقالات",
-                      description: "إدارة أخبار الأكاديمية والمقالات.",
-                      icon: Newspaper,
-                    },
-                    {
-                      title: "معرض الصور",
-                      description: "إضافة وتنظيم صور وفعاليات الأكاديمية.",
-                      icon: Image,
-                    },
-                    {
-                      title: "جدول التدريبات",
-                      description: "إدارة مواعيد الحصص والتدريبات.",
-                      icon: CalendarCheck,
-                    },
-                    {
-                      title: "صفحات الموقع",
-                      description: "إدارة النصوص والمعلومات التعريفية.",
-                      icon: FileText,
-                    },
-                    {
-                      title: "بيانات التواصل",
-                      description: "إدارة أرقام الهاتف ووسائل التواصل.",
-                      icon: Phone,
-                    },
-                  ].map((item) => {
-                    const Icon = item.icon;
-
-                    return (
-                      <div
-                        key={item.title}
-                        className="rounded-2xl border border-brand-dark/5 bg-white p-5"
-                      >
-                        <div className="flex size-12 items-center justify-center rounded-xl bg-brand-primary/10 text-brand-primary">
-                          <Icon size={23} />
-                        </div>
-
-                        <h3 className="mt-5 font-black">{item.title}</h3>
-                        <p className="mt-2 text-xs leading-6 text-brand-dark/50">
-                          {item.description}
-                        </p>
-
-                        <button
-                          onClick={() =>
-                            showNotice(
-                              "هذا القسم يحتاج إلى ربط جداول المحتوى بقاعدة البيانات.",
-                            )
-                          }
-                          className="mt-5 flex items-center gap-2 text-xs font-bold text-brand-primary"
-                        >
-                          إدارة القسم
-                          <ArrowUpLeft size={15} />
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
-              </motion.div>
-            )}
-
-            {/* الرسائل */}
             {activeTab === "messages" && (
               <motion.div
                 key="messages"
@@ -1578,7 +1505,6 @@ export default function AdminPage() {
                   title="رسائل التواصل"
                   description="هنا ستظهر رسائل واستفسارات الزوار المرسلة من الموقع."
                 />
-
                 <div className="rounded-2xl border border-brand-dark/5 bg-white p-5">
                   <EmptyState
                     title="قسم الرسائل يحتاج إلى ربط"
@@ -1588,7 +1514,6 @@ export default function AdminPage() {
               </motion.div>
             )}
 
-            {/* الإعدادات */}
             {activeTab === "settings" && (
               <motion.div
                 key="settings"
@@ -1599,7 +1524,6 @@ export default function AdminPage() {
                   title="إعدادات لوحة الإدارة"
                   description="إعدادات عامة للوحة التحكم وحساب المدير."
                 />
-
                 <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                   <div className="rounded-2xl border border-brand-dark/5 bg-white p-5">
                     <h3 className="font-black">بيانات الأكاديمية</h3>
@@ -1607,7 +1531,6 @@ export default function AdminPage() {
                       هذه البيانات ظاهرة في النموذج فقط حتى يتم ربط جدول
                       الإعدادات.
                     </p>
-
                     <div className="mt-6 space-y-4">
                       <label className="block">
                         <span className="mb-2 block text-xs font-bold">
@@ -1618,7 +1541,6 @@ export default function AdminPage() {
                           className="h-12 w-full rounded-xl border border-brand-dark/10 px-4 text-sm outline-none focus:border-brand-primary"
                         />
                       </label>
-
                       <label className="block">
                         <span className="mb-2 block text-xs font-bold">
                           البريد الإلكتروني
@@ -1629,7 +1551,6 @@ export default function AdminPage() {
                           className="h-12 w-full rounded-xl border border-brand-dark/10 px-4 text-sm outline-none focus:border-brand-primary"
                         />
                       </label>
-
                       <label className="block">
                         <span className="mb-2 block text-xs font-bold">
                           رقم الهاتف
@@ -1641,7 +1562,6 @@ export default function AdminPage() {
                         />
                       </label>
                     </div>
-
                     <button
                       onClick={() => {
                         setSettingsSaved(true);
@@ -1652,21 +1572,18 @@ export default function AdminPage() {
                       <Save size={16} />
                       حفظ التغييرات
                     </button>
-
                     {settingsSaved && (
                       <p className="mt-3 text-xs text-emerald-600">
                         تم تحديث حالة الحفظ التجريبية.
                       </p>
                     )}
                   </div>
-
                   <div className="rounded-2xl border border-brand-dark/5 bg-white p-5">
                     <h3 className="font-black">الأمان والصلاحيات</h3>
                     <p className="mt-2 text-xs leading-6 text-brand-dark/45">
-                      إدارة الدخول والصلاحيات تتم من خلال نظام المصادقة
-                      وسياسات قاعدة البيانات.
+                      إدارة الدخول والصلاحيات تتم من خلال نظام المصادقة وسياسات
+                      قاعدة البيانات.
                     </p>
-
                     <div className="mt-6 space-y-3">
                       {[
                         "تسجيل دخول المدير",
@@ -1694,7 +1611,6 @@ export default function AdminPage() {
         </section>
       </div>
 
-      {/* تفاصيل طلب التسجيل */}
       <AnimatePresence>
         {selectedRegistration && (
           <motion.div
@@ -1718,7 +1634,6 @@ export default function AdminPage() {
                     مراجعة بيانات اللاعب
                   </p>
                 </div>
-
                 <button
                   onClick={() => setSelectedRegistration(null)}
                   aria-label="إغلاق"
@@ -1727,7 +1642,6 @@ export default function AdminPage() {
                   <X size={19} />
                 </button>
               </div>
-
               <div className="mt-6 grid max-h-[55vh] grid-cols-1 gap-4 overflow-y-auto sm:grid-cols-2">
                 {[
                   ["اسم اللاعب", selectedRegistration.name],
@@ -1752,12 +1666,10 @@ export default function AdminPage() {
                   </div>
                 ))}
               </div>
-
               <div className="mt-5 flex items-center justify-between">
                 <span className="text-xs text-brand-dark/50">حالة الطلب</span>
                 <StatusBadge status={selectedRegistration.status} />
               </div>
-
               <div className="mt-6 flex flex-wrap gap-3">
                 {selectedRegistration.status === "جديد" && (
                   <>
@@ -1773,7 +1685,6 @@ export default function AdminPage() {
                       <Check size={17} />
                       قبول الطلب
                     </button>
-
                     <button
                       disabled={
                         updatingRegistrationId === selectedRegistration.id
@@ -1788,12 +1699,9 @@ export default function AdminPage() {
                     </button>
                   </>
                 )}
-
                 <button
                   disabled={deletingId === selectedRegistration.id}
-                  onClick={() =>
-                    deleteRegistration(selectedRegistration.id)
-                  }
+                  onClick={() => deleteRegistration(selectedRegistration.id)}
                   className="flex items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-bold text-red-600 disabled:opacity-50"
                 >
                   <Trash2 size={16} />
@@ -1805,7 +1713,6 @@ export default function AdminPage() {
         )}
       </AnimatePresence>
 
-      {/* إضافة عضو */}
       <AnimatePresence>
         {showAddMember && (
           <motion.div
@@ -1832,7 +1739,6 @@ export default function AdminPage() {
                   <X size={19} />
                 </button>
               </div>
-
               <div className="mt-6 space-y-4">
                 <label className="block">
                   <span className="mb-2 block text-xs font-bold">
@@ -1845,7 +1751,6 @@ export default function AdminPage() {
                     className="h-12 w-full rounded-xl border border-brand-dark/10 px-4 text-sm outline-none focus:border-brand-primary"
                   />
                 </label>
-
                 <label className="block">
                   <span className="mb-2 block text-xs font-bold">
                     رقم الهاتف
@@ -1859,7 +1764,6 @@ export default function AdminPage() {
                     className="h-12 w-full rounded-xl border border-brand-dark/10 px-4 text-sm outline-none focus:border-brand-primary"
                   />
                 </label>
-
                 <label className="block">
                   <span className="mb-2 block text-xs font-bold">
                     اللعبة الرياضية
@@ -1869,13 +1773,16 @@ export default function AdminPage() {
                     onChange={(event) => setNewMemberSport(event.target.value)}
                     className="h-12 w-full rounded-xl border border-brand-dark/10 bg-white px-4 text-sm outline-none focus:border-brand-primary"
                   >
-                    {sports.map((sport) => (
-                      <option key={sport}>{sport}</option>
-                    ))}
+                    {sports
+                      .filter((sport) => sport.is_active)
+                      .map((sport) => (
+                        <option key={sport.id} value={sport.name}>
+                          {sport.name}
+                        </option>
+                      ))}
                   </select>
                 </label>
               </div>
-
               <button
                 onClick={addMember}
                 className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-primary py-3.5 text-sm font-bold text-white"
@@ -1883,7 +1790,6 @@ export default function AdminPage() {
                 <Plus size={17} />
                 إضافة العضو
               </button>
-
               <p className="mt-3 text-center text-[11px] leading-5 text-amber-700">
                 الإضافة اليدوية لم يتم ربطها بقاعدة البيانات حتى الآن.
               </p>
@@ -1892,7 +1798,6 @@ export default function AdminPage() {
         )}
       </AnimatePresence>
 
-      {/* إضافة لعبة */}
       <AnimatePresence>
         {showAddSport && (
           <motion.div
@@ -1900,7 +1805,7 @@ export default function AdminPage() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-3"
-            onClick={() => setShowAddSport(false)}
+            onClick={() => !addingSport && setShowAddSport(false)}
           >
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -1912,6 +1817,7 @@ export default function AdminPage() {
               <div className="flex items-center justify-between">
                 <h3 className="text-lg font-black">إضافة لعبة رياضية</h3>
                 <button
+                  disabled={addingSport}
                   onClick={() => setShowAddSport(false)}
                   aria-label="إغلاق"
                   className="rounded-lg p-2 hover:bg-brand-gray"
@@ -1919,27 +1825,24 @@ export default function AdminPage() {
                   <X size={19} />
                 </button>
               </div>
-
               <label className="mt-6 block">
-                <span className="mb-2 block text-xs font-bold">
-                  اسم اللعبة
-                </span>
+                <span className="mb-2 block text-xs font-bold">اسم اللعبة</span>
                 <input
                   value={newSportName}
                   onChange={(event) => setNewSportName(event.target.value)}
                   onKeyDown={(event) => {
-                    if (event.key === "Enter") addSport();
+                    if (event.key === "Enter") void addSport();
                   }}
                   placeholder="مثال: التنس"
                   className="h-12 w-full rounded-xl border border-brand-dark/10 px-4 text-sm outline-none focus:border-brand-primary"
                 />
               </label>
-
               <button
-                onClick={addSport}
-                className="mt-5 w-full rounded-xl bg-brand-primary py-3.5 text-sm font-bold text-white"
+                disabled={addingSport}
+                onClick={() => void addSport()}
+                className="mt-5 w-full rounded-xl bg-brand-primary py-3.5 text-sm font-bold text-white disabled:opacity-50"
               >
-                إضافة اللعبة
+                {addingSport ? "جاري الإضافة..." : "إضافة اللعبة"}
               </button>
             </motion.div>
           </motion.div>
